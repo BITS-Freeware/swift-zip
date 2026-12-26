@@ -1,9 +1,14 @@
 # Status
 
 - **Current milestone:** M0
-- **Last done:** repository set up (2026-12-26).
-- **Next step:** M0, as `ROADMAP.md` describes it.
+- **Last done:** conformance harness with 98 expected-failures listed (2026-12-26).
+- **Next step:** M1 — reading the directory.
 - **Blocked on:** nothing.
+
+## Starting pass counts (M0 done)
+
+- Conformance cases: 98 total, 0 passed, 0 failed, 98 skipped (all listed in `expected-failures.txt`).
+- `scripts/check.sh` passes locally and on CI (macOS, Linux).
 
 ## Needs the Maintainer
 
@@ -12,3 +17,8 @@
 ## Log
 
 - 2026-12-26: repository set up with README, AGENTS, ROADMAP, and STATUS.
+- 2026-12-26: added Package.swift with swift-deflate 0.2.1, check.sh, and CI.
+- 2026-12-26: vendored Go's archive/zip testdata (33 files, BSD 3-Clause) and Python's zipfile test archives (3 files, PSF), and added make-fixtures.py which reads them and writes expected.json (98 entries).
+- 2026-12-26: added make-archives.sh which builds tool-made archives (Info-ZIP and Python zipfile: comments, data descriptors, symlinks, directories, UTF-8 names, ZIP64, deterministic, empty) and extended make-fixtures.py to list them.
+- 2026-12-26: added conformance harness (ConformanceTests.swift) that reads expected.json and skips cases listed in expected-failures.txt; generated the 98-line failure list (all "reading not implemented" at M0). Harness passes with 0 failures.
+- 2026-12-26: pointed fixture scripts at the new conformance path (Tests/ZIPTests/Conformance).
