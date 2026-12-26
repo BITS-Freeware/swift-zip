@@ -24,3 +24,4 @@
 - 2026-12-26: pointed fixture scripts at the new conformance path (Tests/ZIPTests/Conformance).
 - 2026-12-26: M0 done — check.sh regenerates fixtures and fails on drift; CI green on macOS and Linux.
 - 2026-12-26: M1 directory reader — ZIP64, code page 437, prefix support, base-0 fallback; 39 pass, 33 skipped; DIFFERENCES.md records Python/Go disagreements.
+- 2026-12-26: M1 extra fields — extended timestamp (0x5455), Info-ZIP Unix (0x7875), Unicode path (0x7075); 5 unit tests pass, 39 conformance pass.
