@@ -153,4 +153,21 @@ final class ZipReaderTests: XCTestCase {
         XCTAssertTrue(entry.extraFields.contains { $0.id == 0x5455 })
         XCTAssertTrue(entry.extraFields.contains { $0.id == 0x7075 })
     }
+
+    /// The streaming reader reads the pipe-made archive with a data
+    /// descriptor and ZIP64 sizes.
+    func testStreamReaderOnStreamedArchive() throws {
+        let url = Bundle.module.resourceURL!
+            .appendingPathComponent("Conformance/tools/streamed-descriptors.zip")
+        let data = try Data(contentsOf: url)
+        let reader = ZipStreamReader(data: data)
+        let results = try reader.readAll()
+        XCTAssertEqual(results.count, 1)
+        let (entry, content) = results[0]
+        XCTAssertEqual(entry.name, "-")
+        XCTAssertEqual(entry.method, 8)
+        XCTAssertEqual(entry.uncompressedSize, 10240)
+        XCTAssertEqual(content.count, 10240)
+        XCTAssertNotNil(entry.crc32)
+    }
 }
