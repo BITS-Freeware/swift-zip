@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read every vendored archive and write Tests/Conformance/expected.json.
+"""Read every vendored archive and write Tests/ZIPTests/Conformance/expected.json.
 
 For each entry: name, sizes, CRC, method, flags, modification time, external
 attributes, and SHA-256 of its data, or the error for a bad archive.
@@ -12,7 +12,7 @@ import struct
 import sys
 import zipfile
 
-CONFORMANCE = os.path.join(os.path.dirname(__file__), "..", "Tests", "Conformance")
+CONFORMANCE = os.path.join(os.path.dirname(__file__), "..", "Tests", "ZIPTests", "Conformance")
 GO_DIR = os.path.join(CONFORMANCE, "go")
 PY_DIR = os.path.join(CONFORMANCE, "python")
 EXPECTED = os.path.join(CONFORMANCE, "expected.json")

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build the "archives made by other tools" fixtures and commit them.
-# Run from the repository root. Output goes to Tests/Conformance/tools/.
+# Run from the repository root. Output goes to Tests/ZIPTests/Conformance/tools/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-OUT="$(pwd)/Tests/Conformance/tools"
+OUT="$(pwd)/Tests/ZIPTests/Conformance/tools"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
