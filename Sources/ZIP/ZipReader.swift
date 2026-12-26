@@ -48,6 +48,9 @@ public struct ZipEntry: Sendable {
     public let versionNeededToExtract: UInt16
     /// The raw extra fields, in order, as (header ID, data) pairs.
     public let extraFields: [(id: UInt16, data: Data)]
+    /// The extended timestamp's modification time (0x5455), in seconds since
+    /// the Unix epoch, when the entry carries one. It wins over the DOS time.
+    public let extendedTime: UInt32?
 }
 
 /// Reads the central directory of a ZIP archive (APPNOTE 4.3 and 4.4).
@@ -180,9 +183,12 @@ public struct ZipReader {
             let extraData = Data(data[data.index(data.startIndex, offsetBy: nameStart + nameLength)...]
                 .prefix(extraLength))
 
-            // 5. The ZIP64 extra field (APPNOTE 4.5.3) replaces the 32-bit
-            //    values when they are all 0xFFFF/FFFF.
+            // 5. The extra fields (APPNOTE 4.5): ZIP64 (0x0001), extended
+            //    timestamp (0x5455), Info-ZIP Unix (0x7875), Unicode path
+            //    and comment (0x7075 and 0x6375).
             var extraFields: [(id: UInt16, data: Data)] = []
+            var unicodePath: String?
+            var extendedTime: UInt32? // modification time, seconds since epoch
             var extraOffset = 0
             while extraOffset + 4 <= extraData.count {
                 let id = try u16(extraData, extraOffset)
@@ -207,11 +213,54 @@ public struct ZipReader {
                     if localOffset == UInt32.max && p + 8 <= payload.count {
                         localOffset = try u64(payload, p); p += 8
                     }
+                } else if id == 0x5455 && size >= 1 {
+                    // Extended timestamp (Info-ZIP): a flags byte, then the
+                    // times that are present, in order modification, access,
+                    // creation, each 4 bytes little-endian (seconds since
+                    // 1970). The modification time wins over the DOS time.
+                    let tsFlags = payload[payload.startIndex]
+                    var p = 1
+                    if tsFlags & 0x01 != 0 && p + 4 <= payload.count {
+                        let start = payload.index(payload.startIndex, offsetBy: p)
+                        var secs: UInt32 = 0
+                        for i in 0..<4 {
+                            secs |= UInt32(payload[payload.index(start, offsetBy: i)]) << (8 * UInt32(i))
+                        }
+                        extendedTime = secs
+                        p += 4
+                    }
+                    if tsFlags & 0x02 != 0 { p += 4 } // access time
+                    if tsFlags & 0x04 != 0 { p += 4 } // creation time
+                } else if id == 0x7875 && size >= 1 {
+                    // Info-ZIP Unix (0x7875): version (1 byte). Version 1 is
+                    // followed by a type flag (1), then UID (2), GID (2), and
+                    // mode (4), all little-endian. Version 0 has no payload.
+                    // Kept in extraFields; the external attributes carry the
+                    // same mode.
+                    let version = payload[payload.startIndex]
+                    if version == 1 {
+                        guard size >= 10 else { throw ZipError.badExtraField }
+                    }
+                } else if id == 0x7075 {
+                    // Unicode path (Info-ZIP): version (2 bytes), CRC32 of
+                    // the local header name, Unicode path UTF-8.
+                    guard size >= 6 else { throw ZipError.truncated }
+                    let nameCRC = try u32(payload, 2)
+                    let pathStart = payload.index(payload.startIndex, offsetBy: 6)
+                    let pathData = payload.subdata(in: pathStart..<payload.endIndex)
+                    if let s = String(data: pathData, encoding: .utf8) {
+                        unicodePath = s
+                    }
+                    _ = nameCRC // checked against the local header in M2
+                } else if id == 0x6375 {
+                    // Unicode comment: version, CRC32 of the comment, then
+                    // the UTF-8 comment. Stored for M2's comment checks.
+                    guard size >= 6 else { throw ZipError.truncated }
                 }
                 extraOffset += 4 + size
             }
 
-            let name = try decodeName(nameData, flags: flags)
+            let name = try decodeName(nameData, flags: flags, unicodePath: unicodePath)
 
             entries.append(ZipEntry(
                 name: name,
@@ -225,7 +274,8 @@ public struct ZipReader {
                 externalAttributes: externalAttributes,
                 localHeaderOffset: localOffset,
                 versionNeededToExtract: versionNeeded,
-                extraFields: extraFields
+                extraFields: extraFields,
+                extendedTime: extendedTime
             ))
 
             offset = nameStart + nameLength + extraLength + commentLen
@@ -238,8 +288,12 @@ public struct ZipReader {
         return (comment, entries)
     }
 
-    /// Decode a name per flag bit 11 (APPNOTE 4.4.2.2 and 4.6.13).
-    private static func decodeName(_ data: Data, flags: UInt16) throws -> String {
+    /// Decode a name per flag bit 11 (APPNOTE 4.4.2.2 and 4.6.13). When a
+    /// Unicode path extra field (0x7075) is present, its path wins.
+    private static func decodeName(_ data: Data, flags: UInt16, unicodePath: String?) throws -> String {
+        if let unicodePath {
+            return unicodePath
+        }
         if flags & (1 << 11) != 0 {
             guard let s = String(data: data, encoding: .utf8) else {
                 throw ZipError.badUTF8Name
@@ -315,6 +369,7 @@ public enum ZipError: Error, CustomStringConvertible {
     case badZIP64Locator
     case badZIP64EOCD
     case badCentralDirectory
+    case badExtraField
     case badUTF8Name
     case tooManyEntries
 
@@ -326,6 +381,7 @@ public enum ZipError: Error, CustomStringConvertible {
         case .badZIP64Locator: return "bad ZIP64 end-of-central-directory locator"
         case .badZIP64EOCD: return "bad ZIP64 end-of-central-directory record"
         case .badCentralDirectory: return "bad central directory header signature"
+        case .badExtraField: return "bad extra field"
         case .badUTF8Name: return "file name is not valid UTF-8"
         case .tooManyEntries: return "too many entries"
         }

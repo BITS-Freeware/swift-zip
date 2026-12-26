@@ -72,4 +72,85 @@ final class ZipReaderTests: XCTestCase {
         let name = CodePage437.decode([0x66, 0x69, 0x6c, 0x65, 0x80])
         XCTAssertEqual(name, "fileÇ")
     }
+
+    /// An archive whose one entry carries an extended timestamp (0x5455)
+    /// with a modification time, and a Unicode path (0x7075).
+    private func archiveWithExtraFields() -> Data {
+        var data = Data()
+        let name = "a.txt"
+        let unixTime: UInt32 = 1_700_000_000 // 2023-11-14T22:13:20Z
+        // Local header (no data).
+        data.append(contentsOf: [0x50, 0x4b, 0x03, 0x04])
+        data.append(contentsOf: [0x14, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x21, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x05, 0x00]) // name length
+        // Extra field: extended timestamp with modification time only.
+        var tsExtra = Data([0x55, 0x54]) // 0x5455
+        var tsPayload = Data([0x01]) // flags: modification time
+        tsPayload.append(contentsOf: [UInt8(unixTime & 0xFF), UInt8((unixTime >> 8) & 0xFF), UInt8((unixTime >> 16) & 0xFF), UInt8((unixTime >> 24) & 0xFF)])
+        tsExtra.append(UInt8(tsPayload.count))
+        tsExtra.append(UInt8(tsPayload.count >> 8))
+        tsExtra.append(tsPayload)
+        // Extra field: Unicode path.
+        var upExtra = Data([0x75, 0x70]) // 0x7075
+        var upPayload = Data([0x01, 0x00]) // version 1
+        upPayload.append(contentsOf: [0x00, 0x00, 0x00, 0x00]) // name CRC (unchecked here)
+        upPayload.append(contentsOf: Array(name.utf8))
+        upExtra.append(UInt8(upPayload.count))
+        upExtra.append(UInt8(upPayload.count >> 8))
+        upExtra.append(upPayload)
+        let extra = tsExtra + upExtra
+        data.append(UInt8(extra.count)) // extra length (2 bytes)
+        data.append(UInt8(extra.count >> 8))
+        data.append(contentsOf: Array(name.utf8)) // name comes before extra in the LFH
+        data.append(extra)
+        let cdOffset = data.count
+        // Central directory with the same extra fields.
+        data.append(contentsOf: [0x50, 0x4b, 0x01, 0x02])
+        data.append(contentsOf: [0x14, 0x00])
+        data.append(contentsOf: [0x14, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x21, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x05, 0x00])
+        data.append(UInt8(extra.count))
+        data.append(UInt8(extra.count >> 8))
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00, 0x00, 0x00])
+        data.append(contentsOf: Array(name.utf8))
+        data.append(extra) // the CD carries the same extra fields
+        let cdSize = data.count - cdOffset
+        // EOCD.
+        data.append(contentsOf: [0x50, 0x4b, 0x05, 0x06])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x00, 0x00])
+        data.append(contentsOf: [0x01, 0x00])
+        data.append(contentsOf: [0x01, 0x00])
+        data.append(contentsOf: [UInt8(cdSize & 0xFF), UInt8((cdSize >> 8) & 0xFF), UInt8((cdSize >> 16) & 0xFF), UInt8((cdSize >> 24) & 0xFF)])
+        data.append(contentsOf: [UInt8(cdOffset & 0xFF), UInt8((cdOffset >> 8) & 0xFF), UInt8((cdOffset >> 16) & 0xFF), UInt8((cdOffset >> 24) & 0xFF)])
+        data.append(contentsOf: [0x00, 0x00])
+        return data
+    }
+
+    func testExtendedTimestampAndUnicodePath() throws {
+        let reader = try ZipReader(data: archiveWithExtraFields())
+        let entry = reader.entries[0]
+        XCTAssertEqual(entry.name, "a.txt")
+        XCTAssertEqual(entry.extendedTime, 1_700_000_000)
+        XCTAssertTrue(entry.extraFields.contains { $0.id == 0x5455 })
+        XCTAssertTrue(entry.extraFields.contains { $0.id == 0x7075 })
+    }
 }
