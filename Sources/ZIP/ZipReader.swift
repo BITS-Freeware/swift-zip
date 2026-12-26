@@ -69,9 +69,15 @@ public struct ZipReader {
         let parsed = try ZipReader.parse(data: data)
         self.comment = parsed.comment
         self.entries = parsed.entries
+        self.baseOffset = parsed.baseOffset
     }
 
-    private static func parse(data: Data) throws -> (comment: Data, entries: [ZipEntry]) {
+    /// The archive's base offset: where the ZIP data starts. It is zero for
+    /// ordinary archives and non-zero when the archive carries a prefix
+    /// before the first local header. Entry offsets are relative to it.
+    public let baseOffset: Int
+
+    private static func parse(data: Data) throws -> (comment: Data, entries: [ZipEntry], baseOffset: Int) {
         // 1. Find the end-of-central-directory record (APPNOTE 4.4.2),
         //    searching back past a comment of up to 65,535 bytes.
         let eocdOffset = try findEOCD(data)
@@ -285,7 +291,7 @@ public struct ZipReader {
 
         _ = cdEntriesTotal
         _ = cdEntriesOnDisk
-        return (comment, entries)
+        return (comment, entries, baseOffset)
     }
 
     /// Decode a name per flag bit 11 (APPNOTE 4.4.2.2 and 4.6.13). When a
@@ -371,6 +377,11 @@ public enum ZipError: Error, CustomStringConvertible {
     case badCentralDirectory
     case badExtraField
     case badUTF8Name
+    case badLocalHeader
+    case localHeaderMismatch
+    case sizeMismatch
+    case crcMismatch
+    case unsupportedMethod(UInt16)
     case tooManyEntries
 
     public var description: String {
@@ -383,6 +394,11 @@ public enum ZipError: Error, CustomStringConvertible {
         case .badCentralDirectory: return "bad central directory header signature"
         case .badExtraField: return "bad extra field"
         case .badUTF8Name: return "file name is not valid UTF-8"
+        case .badLocalHeader: return "bad local header signature"
+        case .localHeaderMismatch: return "local header disagrees with the central directory"
+        case .sizeMismatch: return "decompressed size does not match the central directory"
+        case .crcMismatch: return "CRC does not match"
+        case .unsupportedMethod(let m): return "unsupported compression method \(m)"
         case .tooManyEntries: return "too many entries"
         }
     }

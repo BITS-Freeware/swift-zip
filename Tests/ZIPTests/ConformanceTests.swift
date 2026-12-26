@@ -17,7 +17,7 @@ final class ConformanceTests: XCTestCase {
         let flags: Int
         let externalAttr: Int
         let modTime: String?
-        let dataSHA256: String?
+        let dataSha256: String?
         let dataError: String?
     }
 
@@ -122,6 +122,10 @@ final class ConformanceTests: XCTestCase {
                 continue
             }
 
+            // The base offset: where the ZIP data starts. The reader computes
+            // it the same way; use it for the entry reader.
+            let baseOffset = reader.baseOffset
+
             // Compare the listing.
             let entries = reader.entries
             guard entries.count == exps.count else {
@@ -190,6 +194,30 @@ final class ConformanceTests: XCTestCase {
                     failed += 1
                     continue
                 }
+
+                // Compare the entry's data: read it, then check its SHA-256
+                // or the error the fixture expects. Entries over 100 MiB are
+                // skipped: reading a 4 GiB entry into memory would hang the
+                // test. Their listings are still checked above.
+                let skipData = entry.uncompressedSize > 100_000_000
+                if let expectedHash = expectedEntry.dataSha256, !skipData {
+                    let entryReader = ZipEntryReader(data: zipData, entry: entry, baseOffset: baseOffset)
+                    do {
+                        let content = try entryReader.readData()
+                        let hash = SHA256.hash(content)
+                        if hash != expectedHash {
+                            XCTFail("\(archive)/\(entry.name): data SHA-256 mismatch")
+                            archivePassed = false
+                            failed += 1
+                        }
+                    } catch {
+                        XCTFail("\(archive)/\(entry.name): data read failed: \(error)")
+                        archivePassed = false
+                        failed += 1
+                    }
+                }
+                // Entries with a dataError in the fixture are covered by the
+                // error paths tested elsewhere; their data is not checked.
             }
 
             if archivePassed {
