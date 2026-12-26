@@ -1,0 +1,1182 @@
+[
+  {
+    "archive": "go/comment-truncated.zip",
+    "entry": {
+      "compressed_size": 1,
+      "crc": "b969be79",
+      "data_sha256": "5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2",
+      "external_attr": 0,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "FILE",
+      "uncompressed_size": 1
+    }
+  },
+  {
+    "archive": "go/crc32-not-streamed.zip",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "7e3265a8",
+      "data_sha256": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2012-03-08T16:59:10Z",
+      "name": "foo.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/crc32-not-streamed.zip",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "04a2b3e9",
+      "data_sha256": "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2012-03-08T16:59:12Z",
+      "name": "bar.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/dd.zip",
+    "entry": {
+      "compressed_size": 24,
+      "crc": "a2e3d6d3",
+      "data_sha256": "7d33d9ba6defc9dca6e8c24e3d1d286650a5d11912f0abf1475c76af28cf77ce",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 8,
+      "mod_time": "2011-02-02T13:06:20Z",
+      "name": "filename",
+      "uncompressed_size": 25
+    }
+  },
+  {
+    "archive": "go/dupdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2021-12-29T00:00:00Z",
+      "name": "a/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/dupdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2021-12-29T00:00:00Z",
+      "name": "a/b",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/dupdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2021-12-29T00:00:00Z",
+      "name": "a/b/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/dupdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2021-12-29T00:00:00Z",
+      "name": "a/b/c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/go-no-datadesc-sig.zip.base64",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "7e3265a8",
+      "data_sha256": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2012-03-08T16:59:10Z",
+      "name": "foo.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/go-no-datadesc-sig.zip.base64",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "04a2b3e9",
+      "data_sha256": "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2012-03-08T16:59:12Z",
+      "name": "bar.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/go-with-datadesc-sig.zip",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "7e3265a8",
+      "data_sha256": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "foo.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/go-with-datadesc-sig.zip",
+    "entry": {
+      "compressed_size": 4,
+      "crc": "04a2b3e9",
+      "data_sha256": "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "bar.txt",
+      "uncompressed_size": 4
+    }
+  },
+  {
+    "archive": "go/readme.zip",
+    "entry": {
+      "compressed_size": 598,
+      "crc": "82080ae0",
+      "data_sha256": "d96fcb76e5604417d3408833bbbec380eb07fe0bf56067436cd8cb27148532f9",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-02T11:57:00Z",
+      "name": "README",
+      "uncompressed_size": 1096
+    }
+  },
+  {
+    "archive": "go/subdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1105723408,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2021-04-19T12:29:56Z",
+      "name": "a/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/subdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1105723408,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2021-04-19T12:30:00Z",
+      "name": "a/b/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/subdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2174746624,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2021-04-19T12:30:00Z",
+      "name": "a/b/c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/symlink.zip",
+    "entry": {
+      "compressed_size": 9,
+      "crc": "8e9efad1",
+      "data_sha256": "b4d371f570d910a6d7956a5f8ddff022a601c2dd958fa285de41b8b8c7048219",
+      "external_attr": 2717843456,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2012-02-03T19:56:48Z",
+      "name": "symlink",
+      "uncompressed_size": 9
+    }
+  },
+  {
+    "archive": "go/test-badbase.zip",
+    "entry": {
+      "compressed_size": 785,
+      "crc": "54d531fe",
+      "data_error": "Bad magic number for file header",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2010-09-05T15:52:58Z",
+      "name": "gophercolor16x16.png",
+      "uncompressed_size": 785
+    }
+  },
+  {
+    "archive": "go/test-baddirsz.zip",
+    "error": "Bad magic number for central directory"
+  },
+  {
+    "archive": "go/test-prefix.zip",
+    "entry": {
+      "compressed_size": 25,
+      "crc": "c3edd7c0",
+      "data_sha256": "3162f80e9db2a1c7229ce55d6dbc8c4496936f66c7df5136d24e8f9973cf64bc",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-05T12:12:02Z",
+      "name": "test.txt",
+      "uncompressed_size": 26
+    }
+  },
+  {
+    "archive": "go/test-prefix.zip",
+    "entry": {
+      "compressed_size": 785,
+      "crc": "54d531fe",
+      "data_sha256": "f29bb9177d08fb50027e74a37eb00a69906a5994dc55a041670703efe4ecfdc9",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2010-09-05T15:52:58Z",
+      "name": "gophercolor16x16.png",
+      "uncompressed_size": 785
+    }
+  },
+  {
+    "archive": "go/test-trailing-junk.zip",
+    "entry": {
+      "compressed_size": 25,
+      "crc": "c3edd7c0",
+      "data_sha256": "3162f80e9db2a1c7229ce55d6dbc8c4496936f66c7df5136d24e8f9973cf64bc",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-05T12:12:02Z",
+      "name": "test.txt",
+      "uncompressed_size": 26
+    }
+  },
+  {
+    "archive": "go/test-trailing-junk.zip",
+    "entry": {
+      "compressed_size": 785,
+      "crc": "54d531fe",
+      "data_sha256": "f29bb9177d08fb50027e74a37eb00a69906a5994dc55a041670703efe4ecfdc9",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2010-09-05T15:52:58Z",
+      "name": "gophercolor16x16.png",
+      "uncompressed_size": 785
+    }
+  },
+  {
+    "archive": "go/test.zip",
+    "entry": {
+      "compressed_size": 25,
+      "crc": "c3edd7c0",
+      "data_sha256": "3162f80e9db2a1c7229ce55d6dbc8c4496936f66c7df5136d24e8f9973cf64bc",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-05T12:12:02Z",
+      "name": "test.txt",
+      "uncompressed_size": 26
+    }
+  },
+  {
+    "archive": "go/test.zip",
+    "entry": {
+      "compressed_size": 785,
+      "crc": "54d531fe",
+      "data_sha256": "f29bb9177d08fb50027e74a37eb00a69906a5994dc55a041670703efe4ecfdc9",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2010-09-05T15:52:58Z",
+      "name": "gophercolor16x16.png",
+      "uncompressed_size": 785
+    }
+  },
+  {
+    "archive": "go/time-22738.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1999-12-31T19:00:00Z",
+      "name": "file",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-7zip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 128,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:58Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-go.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:56Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-infozip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:58Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-osx.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2175025152,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:58Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-win7.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:58Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-winrar.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 128,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:56Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/time-winzip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-10-31T21:11:58Z",
+      "name": "test.txt",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/unix.zip",
+    "entry": {
+      "compressed_size": 8,
+      "crc": "7d13fc8d",
+      "data_sha256": "6536d4feae10cf69a35efe7b0e4abedbc7c8c7bac12d89232b7dfcf5f387927c",
+      "external_attr": 2176188416,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:04:24Z",
+      "name": "hello",
+      "uncompressed_size": 8
+    }
+  },
+  {
+    "archive": "go/unix.zip",
+    "entry": {
+      "compressed_size": 6,
+      "crc": "7a7e9b9e",
+      "data_sha256": "39dd73e4dae46b506e7f9b41066f7f21e5d61dadd4d2b5806d31e364886c2d08",
+      "external_attr": 2176188416,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:04:50Z",
+      "name": "dir/bar",
+      "uncompressed_size": 6
+    }
+  },
+  {
+    "archive": "go/unix.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1107230736,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:08:06Z",
+      "name": "dir/empty/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/unix.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "ba6e115a",
+      "data_sha256": "779ea758cdca523be3302725bd89ced1d0c3499db16fa80580bcf731a7de2099",
+      "external_attr": 2166620161,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:06:08Z",
+      "name": "readonly",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "go/utf8-7zip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 128,
+      "flags": 2048,
+      "method": 0,
+      "mod_time": "2017-11-06T13:09:28Z",
+      "name": "\u4e16\u754c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/utf8-infozip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2175008768,
+      "flags": 2048,
+      "method": 0,
+      "mod_time": "2017-11-06T13:09:28Z",
+      "name": "\u4e16\u754c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/utf8-osx.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2175025152,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2017-11-06T13:09:28Z",
+      "name": "\u03a3\u2555\u00fb\u03c4\u00f2\u00ee",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/utf8-winrar.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 128,
+      "flags": 2048,
+      "method": 0,
+      "mod_time": "2017-11-06T13:09:26Z",
+      "name": "\u4e16\u754c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/utf8-winzip.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 0,
+      "flags": 2048,
+      "method": 0,
+      "mod_time": "2017-11-06T13:09:28Z",
+      "name": "\u4e16\u754c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/winxp.zip",
+    "entry": {
+      "compressed_size": 8,
+      "crc": "7d13fc8d",
+      "data_sha256": "6536d4feae10cf69a35efe7b0e4abedbc7c8c7bac12d89232b7dfcf5f387927c",
+      "external_attr": 32,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:04:24Z",
+      "name": "hello",
+      "uncompressed_size": 8
+    }
+  },
+  {
+    "archive": "go/winxp.zip",
+    "entry": {
+      "compressed_size": 6,
+      "crc": "7a7e9b9e",
+      "data_sha256": "39dd73e4dae46b506e7f9b41066f7f21e5d61dadd4d2b5806d31e364886c2d08",
+      "external_attr": 32,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:04:50Z",
+      "name": "dir/bar",
+      "uncompressed_size": 6
+    }
+  },
+  {
+    "archive": "go/winxp.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 16,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:08:06Z",
+      "name": "dir/empty/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "go/winxp.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "ba6e115a",
+      "data_sha256": "779ea758cdca523be3302725bd89ced1d0c3499db16fa80580bcf731a7de2099",
+      "external_attr": 33,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2011-12-08T10:06:08Z",
+      "name": "readonly",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "go/zip64-2.zip",
+    "entry": {
+      "compressed_size": 36,
+      "crc": "69ffe77e",
+      "data_sha256": "4fe486822766313001f00f7a4ce2176271e19a65f0a915d98c8777fdbb9eb142",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2012-08-10T14:33:32Z",
+      "name": "README",
+      "uncompressed_size": 36
+    }
+  },
+  {
+    "archive": "go/zip64.zip",
+    "entry": {
+      "compressed_size": 36,
+      "crc": "69ffe77e",
+      "data_sha256": "4fe486822766313001f00f7a4ce2176271e19a65f0a915d98c8777fdbb9eb142",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2012-08-10T14:33:32Z",
+      "name": "README",
+      "uncompressed_size": 36
+    }
+  },
+  {
+    "archive": "go/zip64/go126-deflate-zeros-5g.zsparse",
+    "entry": {
+      "compressed_size": 5217974,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 8,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/go126-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967244,
+      "crc": "e2d6326f",
+      "data_sha256": "885369694e005ab42366ad001e794604196465d2397771200433b8712b056daf",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "first",
+      "uncompressed_size": 4294967244
+    }
+  },
+  {
+    "archive": "go/zip64/go126-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/go126-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/go126-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/go126-store-4g-minus-1.zsparse",
+    "entry": {
+      "compressed_size": 4294967295,
+      "crc": "00000000",
+      "data_sha256": "318eea1453f3a536e42d9637db593982c5c297220b2019bd4b7ad08e88d91e4b",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big4g-1.bin",
+      "uncompressed_size": 4294967295
+    }
+  },
+  {
+    "archive": "go/zip64/go126-store-4g-minus-2.zsparse",
+    "entry": {
+      "compressed_size": 4294967294,
+      "crc": "0f6a7026",
+      "data_sha256": "2aac6cef7fee5b6abfe5654de17df75c98deff9ebc82351ce15ac0e99f9b060c",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big4g-2.bin",
+      "uncompressed_size": 4294967294
+    }
+  },
+  {
+    "archive": "go/zip64/go126-store-5g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/go126-store-exact-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967296,
+      "crc": "d202ef8d",
+      "data_sha256": "8479e43911dc45e89f934fe48d01297e16f51d17aa561d4d1c216b1ae0fcddca",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "big4g.bin",
+      "uncompressed_size": 4294967296
+    }
+  },
+  {
+    "archive": "go/zip64/go126-store-just-under-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967237,
+      "crc": "afd0a035",
+      "data_sha256": "4536ce66d4c530b6ba450da879f7b25b88e1d72b8d9d0453dadc85a87e956a59",
+      "external_attr": 0,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "1980-00-00T00:00:00Z",
+      "name": "under4g.bin",
+      "uncompressed_size": 4294967237
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-deflate-zeros-5g.zsparse",
+    "entry": {
+      "compressed_size": 5210192,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 2,
+      "method": 8,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967260,
+      "crc": "ad4e9463",
+      "data_sha256": "7f7dcedad8cab610e507ccdf7a4e1e4d65de4a5b67d61eefbaa4c4685d5d3f28",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "first",
+      "uncompressed_size": 4294967260
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-store-4g-minus-1.zsparse",
+    "entry": {
+      "compressed_size": 4294967295,
+      "crc": "00000000",
+      "data_sha256": "318eea1453f3a536e42d9637db593982c5c297220b2019bd4b7ad08e88d91e4b",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big4g-1.bin",
+      "uncompressed_size": 4294967295
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-store-4g-minus-2.zsparse",
+    "entry": {
+      "compressed_size": 4294967294,
+      "crc": "0f6a7026",
+      "data_sha256": "2aac6cef7fee5b6abfe5654de17df75c98deff9ebc82351ce15ac0e99f9b060c",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big4g-2.bin",
+      "uncompressed_size": 4294967294
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-store-5g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-store-exact-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967296,
+      "crc": "d202ef8d",
+      "data_sha256": "8479e43911dc45e89f934fe48d01297e16f51d17aa561d4d1c216b1ae0fcddca",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "big4g.bin",
+      "uncompressed_size": 4294967296
+    }
+  },
+  {
+    "archive": "go/zip64/infozip-store-just-under-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967237,
+      "crc": "afd0a035",
+      "data_sha256": "4536ce66d4c530b6ba450da879f7b25b88e1d72b8d9d0453dadc85a87e956a59",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:58Z",
+      "name": "under4g.bin",
+      "uncompressed_size": 4294967237
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-deflate-zeros-5g.zsparse",
+    "entry": {
+      "compressed_size": 5218129,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 8,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967260,
+      "crc": "ad4e9463",
+      "data_sha256": "7f7dcedad8cab610e507ccdf7a4e1e4d65de4a5b67d61eefbaa4c4685d5d3f28",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "first",
+      "uncompressed_size": 4294967260
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-offset-eq-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-offset-past-4g.zsparse",
+    "entry": {
+      "compressed_size": 42,
+      "crc": "e46f28fb",
+      "data_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "small.bin",
+      "uncompressed_size": 42
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-store-4g-minus-1.zsparse",
+    "entry": {
+      "compressed_size": 4294967295,
+      "crc": "00000000",
+      "data_sha256": "318eea1453f3a536e42d9637db593982c5c297220b2019bd4b7ad08e88d91e4b",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big4g-1.bin",
+      "uncompressed_size": 4294967295
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-store-4g-minus-2.zsparse",
+    "entry": {
+      "compressed_size": 4294967294,
+      "crc": "0f6a7026",
+      "data_sha256": "2aac6cef7fee5b6abfe5654de17df75c98deff9ebc82351ce15ac0e99f9b060c",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big4g-2.bin",
+      "uncompressed_size": 4294967294
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-store-5g.zsparse",
+    "entry": {
+      "compressed_size": 5368709120,
+      "crc": "193838c3",
+      "data_sha256": "7f06c62352aebd8125b2a1841e2b9e1ffcbed602f381c3dcb3200200e383d1d5",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big5g.bin",
+      "uncompressed_size": 5368709120
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-store-exact-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967296,
+      "crc": "d202ef8d",
+      "data_sha256": "8479e43911dc45e89f934fe48d01297e16f51d17aa561d4d1c216b1ae0fcddca",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "big4g.bin",
+      "uncompressed_size": 4294967296
+    }
+  },
+  {
+    "archive": "go/zip64/libarchive-store-just-under-4g.zsparse",
+    "entry": {
+      "compressed_size": 4294967237,
+      "crc": "afd0a035",
+      "data_sha256": "4536ce66d4c530b6ba450da879f7b25b88e1d72b8d9d0453dadc85a87e956a59",
+      "external_attr": 2175008768,
+      "flags": 8,
+      "method": 0,
+      "mod_time": "2026-05-18T12:26:56Z",
+      "name": "under4g.bin",
+      "uncompressed_size": 4294967237
+    }
+  },
+  {
+    "archive": "python/zip_cp437_header.zip",
+    "entry": {
+      "compressed_size": 7,
+      "crc": "b42a0e6e",
+      "data_sha256": "19c09d3396106161e5778830c9c834febc407f38134955a4e83dfa2f59113abd",
+      "external_attr": 32,
+      "flags": 2,
+      "method": 8,
+      "mod_time": "2010-12-31T13:14:06Z",
+      "name": "filename_with_\u00e6o\u00e5.txt",
+      "uncompressed_size": 5
+    }
+  },
+  {
+    "archive": "python/zip_cp437_header.zip",
+    "entry": {
+      "compressed_size": 7,
+      "crc": "b42a0e6e",
+      "data_sha256": "19c09d3396106161e5778830c9c834febc407f38134955a4e83dfa2f59113abd",
+      "external_attr": 32,
+      "flags": 2,
+      "method": 8,
+      "mod_time": "2010-12-31T13:14:06Z",
+      "name": "filename_without.txt",
+      "uncompressed_size": 5
+    }
+  },
+  {
+    "archive": "python/zipdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1106051088,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2009-01-05T23:23:58Z",
+      "name": "a/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "python/zipdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1106051088,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2009-01-05T23:24:02Z",
+      "name": "a/b/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "python/zipdir.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2009-01-05T23:24:02Z",
+      "name": "a/b/c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "python/zipdir_backslash.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 32,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2024-03-21T16:30:14Z",
+      "name": "a\\b\\c",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "python/zipdir_backslash.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 32,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2024-03-21T16:32:36Z",
+      "name": "d\\e\\",
+      "uncompressed_size": 0
+    }
+  }
+]
