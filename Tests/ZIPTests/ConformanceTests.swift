@@ -27,25 +27,11 @@ final class ConformanceTests: XCTestCase {
         let error: String?
     }
 
-    /// The path to the conformance data directory. SwiftPM copies the
-    /// resource folder into a resource bundle; the exact layout differs
-    /// between platforms, so search for it.
+    /// The path to the conformance data directory. SwiftPM puts the
+    /// resource folder in a generated resource bundle; `Bundle.module`
+    /// finds it on every platform.
     static var conformancePath: String {
-        let bundle = Bundle(for: ConformanceTests.self)
-        // Try the standard SwiftPM layout first.
-        let candidates = [
-            "Contents/Resources/ZIP_ZIPTests.bundle/Contents/Resources/Conformance",
-            "ZIP_ZIPTests.bundle/Contents/Resources/Conformance",
-            "Conformance",
-        ]
-        for candidate in candidates {
-            let path = bundle.bundleURL.appendingPathComponent(candidate).path
-            if FileManager.default.fileExists(atPath: path) {
-                return path
-            }
-        }
-        // Fall back to the first candidate so the error message is clear.
-        return bundle.bundleURL.appendingPathComponent(candidates[0]).path
+        Bundle.module.resourceURL!.appendingPathComponent("Conformance").path
     }
 
     /// Load expected.json.
