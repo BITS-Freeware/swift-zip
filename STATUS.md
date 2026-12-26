@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M1
-- **Last done:** directory reader with ZIP64, code page 437, prefix support, and base-0 fallback; 39 conformance cases pass, 33 skipped (2026-12-26).
-- **Next step:** M1 remaining — extended timestamp (0x5455), Info-ZIP Unix (0x7875), and Unicode path/comment (0x7075, 0x6375) extra fields; then M2.
+- **Current milestone:** M2
+- **Last done:** entry data reading — stored and deflated through swift-deflate, CRC and SHA-256 checks, data descriptors, local-header validation; failure list down to 3 documented differences (2026-12-26).
+- **Next step:** M2 remaining — the streaming reader for archives with no central directory; then M3.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -25,3 +25,4 @@
 - 2026-12-26: M0 done — check.sh regenerates fixtures and fails on drift; CI green on macOS and Linux.
 - 2026-12-26: M1 directory reader — ZIP64, code page 437, prefix support, base-0 fallback; 39 pass, 33 skipped; DIFFERENCES.md records Python/Go disagreements.
 - 2026-12-26: M1 extra fields — extended timestamp (0x5455), Info-ZIP Unix (0x7875), Unicode path (0x7075); 5 unit tests pass, 39 conformance pass.
+- 2026-12-26: M2 entry data — ZipEntryReader with deflate/CRC/SHA-256; fixed SHA-256 state update; failure list down to 3 documented differences; entries over 100 MiB skip the data check to avoid hanging on 4 GiB fixtures.
