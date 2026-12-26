@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M1
-- **Last done:** M0 complete; check.sh regenerates fixtures and fails on drift; CI green on both platforms (2026-12-26).
-- **Next step:** M1 — reading the directory (EOCD, ZIP64, central directory, headers, flags, times, extra fields).
+- **Last done:** directory reader with ZIP64, code page 437, prefix support, and base-0 fallback; 39 conformance cases pass, 33 skipped (2026-12-26).
+- **Next step:** M1 remaining — extended timestamp (0x5455), Info-ZIP Unix (0x7875), and Unicode path/comment (0x7075, 0x6375) extra fields; then M2.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -23,3 +23,4 @@
 - 2026-12-26: added conformance harness (ConformanceTests.swift) that reads expected.json and skips cases listed in expected-failures.txt; generated the 98-line failure list (all "reading not implemented" at M0). Harness passes with 0 failures.
 - 2026-12-26: pointed fixture scripts at the new conformance path (Tests/ZIPTests/Conformance).
 - 2026-12-26: M0 done — check.sh regenerates fixtures and fails on drift; CI green on macOS and Linux.
+- 2026-12-26: M1 directory reader — ZIP64, code page 437, prefix support, base-0 fallback; 39 pass, 33 skipped; DIFFERENCES.md records Python/Go disagreements.
