@@ -1178,5 +1178,187 @@
       "name": "d\\e\\",
       "uncompressed_size": 0
     }
+  },
+  {
+    "archive": "tools/comment.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "af083b2d",
+      "data_sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/hello.txt",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "tools/comment.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "22945282",
+      "data_sha256": "414f8e9fd34ff68f66cbdab5ec63a5e738aa107f3454fa7edb51f49528abf9c6",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/sub/nested.txt",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "tools/deterministic-python.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "af083b2d",
+      "data_sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+      "external_attr": 25165824,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "hello.txt",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "tools/deterministic-python.zip",
+    "entry": {
+      "compressed_size": 14,
+      "crc": "22945282",
+      "data_sha256": "414f8e9fd34ff68f66cbdab5ec63a5e738aa107f3454fa7edb51f49528abf9c6",
+      "external_attr": 25165824,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "normalized",
+      "name": "sub/nested.txt",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "tools/dirs.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1106051088,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/emptydir/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "tools/dirs.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 1106051088,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/sub/",
+      "uncompressed_size": 0
+    }
+  },
+  {
+    "archive": "tools/dirs.zip",
+    "entry": {
+      "compressed_size": 12,
+      "crc": "22945282",
+      "data_sha256": "414f8e9fd34ff68f66cbdab5ec63a5e738aa107f3454fa7edb51f49528abf9c6",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/sub/nested.txt",
+      "uncompressed_size": 12
+    }
+  },
+  {
+    "archive": "tools/streamed-descriptors.zip",
+    "entry": {
+      "compressed_size": 156,
+      "crc": "1746f508",
+      "data_sha256": "7875b6223280c021a5d9ed74cf409a49cbec052830b9196fd9a80fbb88a100a6",
+      "external_attr": 296747008,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "normalized",
+      "name": "-",
+      "uncompressed_size": 10240
+    }
+  },
+  {
+    "archive": "tools/symlinks.zip",
+    "entry": {
+      "compressed_size": 9,
+      "crc": "1260cebb",
+      "data_sha256": "734cad14909bedfafb5b273b6b0eb01fbfa639587d217f78ce9639bba41f4415",
+      "external_attr": 2716663808,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/link-to-hello",
+      "uncompressed_size": 9
+    }
+  },
+  {
+    "archive": "tools/symlinks.zip",
+    "entry": {
+      "compressed_size": 11,
+      "crc": "291fb90a",
+      "data_sha256": "74acf31844532670be412c65b8251ee55d072549080b1cffdbea6b1a192230a0",
+      "external_attr": 2716663808,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/absolute-symlink",
+      "uncompressed_size": 11
+    }
+  },
+  {
+    "archive": "tools/utf8.zip",
+    "entry": {
+      "compressed_size": 13,
+      "crc": "cc977686",
+      "data_sha256": "3872856b61be6cbd567fa665141023a9eabd9d30ec914c76b2f53faab606fa69",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "content/utf8-name.txt",
+      "uncompressed_size": 13
+    }
+  },
+  {
+    "archive": "tools/zip64-infozip.zip",
+    "entry": {
+      "compressed_size": 4168157,
+      "crc": "f889ab31",
+      "data_sha256": "b98d8cfdd5ce17f1c545d68dd96473285a4bdfbeeee8ba72bb5cea79961c771f",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "normalized",
+      "name": "big-zeros.bin",
+      "uncompressed_size": 4294967338
+    }
+  },
+  {
+    "archive": "tools/zip64-python-declared.zip",
+    "entry": {
+      "compressed_size": 0,
+      "crc": "00000000",
+      "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "external_attr": 25165824,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "normalized",
+      "name": "huge.bin",
+      "uncompressed_size": 0
+    }
   }
 ]

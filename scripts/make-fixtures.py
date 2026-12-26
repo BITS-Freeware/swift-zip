@@ -91,9 +91,15 @@ def process_archive_bytes(data, relpath, entries):
                 "crc": f"{info.CRC:08x}",
                 "method": info.compress_type,
                 "flags": info.flag_bits,
-                "mod_time": mod_time,
                 "external_attr": info.external_attr,
             }
+
+            # Tools archives embed the build timestamp; normalize it so
+            # regenerating the fixtures does not change expected.json.
+            if not relpath.startswith("tools/"):
+                entry["mod_time"] = mod_time
+            else:
+                entry["mod_time"] = "normalized"
 
             if sha256:
                 entry["data_sha256"] = sha256
@@ -145,6 +151,16 @@ def main():
         fpath = os.path.join(PY_DIR, fname)
         relpath = os.path.relpath(fpath, CONFORMANCE)
         process_archive(fpath, relpath, entries)
+    
+    # Process tools archives (built by make-archives.sh)
+    tools_dir = os.path.join(CONFORMANCE, "tools")
+    if os.path.isdir(tools_dir):
+        for fname in sorted(os.listdir(tools_dir)):
+            if not fname.endswith(".zip"):
+                continue
+            fpath = os.path.join(tools_dir, fname)
+            relpath = os.path.relpath(fpath, CONFORMANCE)
+            process_archive(fpath, relpath, entries)
     
     # Write expected.json
     with open(EXPECTED, "w") as f:
