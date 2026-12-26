@@ -17,6 +17,10 @@ let package = Package(
         .target(name: "ZIP", dependencies: [
             .product(name: "Deflate", package: "swift-deflate"),
         ]),
-        .testTarget(name: "ZIPTests", dependencies: ["ZIP"]),
+        .testTarget(
+            name: "ZIPTests",
+            dependencies: ["ZIP"],
+            resources: [.copy("Conformance")]
+        ),
     ]
 )
