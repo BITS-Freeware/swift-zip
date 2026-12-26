@@ -1,0 +1,333 @@
+import Foundation
+
+/// The compression method of an entry (APPNOTE 4.4.2).
+public enum ZipMethod: UInt16, Sendable {
+    case stored = 0
+    case deflated = 8
+}
+
+/// The general-purpose flags of an entry (APPNOTE 4.4.4).
+public struct ZipFlags: OptionSet, Sendable {
+    public let rawValue: UInt16
+
+    public init(rawValue: UInt16) {
+        self.rawValue = rawValue
+    }
+
+    /// Bit 0: the entry is encrypted (unsupported).
+    public static let encrypted = ZipFlags(rawValue: 1 << 0)
+    /// Bit 3: sizes live in a data descriptor after the entry's data.
+    public static let dataDescriptor = ZipFlags(rawValue: 1 << 3)
+    /// Bit 11: the file name and comment are UTF-8.
+    public static let unicodeName = ZipFlags(rawValue: 1 << 11)
+}
+
+/// One entry of the central directory (APPNOTE 4.3.12).
+public struct ZipEntry: Sendable {
+    /// The entry's name, decoded per flag bit 11.
+    public let name: String
+    /// Uncompressed size in bytes.
+    public let uncompressedSize: UInt64
+    /// Compressed size in bytes.
+    public let compressedSize: UInt64
+    /// CRC-32 of the uncompressed data.
+    public let crc32: UInt32
+    /// The compression method.
+    public let method: UInt16
+    /// The raw general-purpose flags.
+    public let flags: UInt16
+    /// The raw MS-DOS modification time.
+    public let dosTime: UInt16
+    /// The raw MS-DOS modification date.
+    public let dosDate: UInt16
+    /// The external file attributes (APPNOTE 4.4.15).
+    public let externalAttributes: UInt32
+    /// The offset of the entry's local header from the start of the archive.
+    public let localHeaderOffset: UInt64
+    /// The version needed to extract (APPNOTE 4.4.4).
+    public let versionNeededToExtract: UInt16
+    /// The raw extra fields, in order, as (header ID, data) pairs.
+    public let extraFields: [(id: UInt16, data: Data)]
+}
+
+/// Reads the central directory of a ZIP archive (APPNOTE 4.3 and 4.4).
+///
+/// The reader works over `Data` for now; a random-access source comes with
+/// the streaming reader in M2.
+public struct ZipReader {
+    /// The archive's comment, from the end-of-central-directory record.
+    public let comment: Data
+
+    /// All entries, in central-directory order.
+    public let entries: [ZipEntry]
+
+    /// Read the whole directory. Throws `ZipError` on any malformed input.
+    public init(data: Data) throws {
+        let parsed = try ZipReader.parse(data: data)
+        self.comment = parsed.comment
+        self.entries = parsed.entries
+    }
+
+    private static func parse(data: Data) throws -> (comment: Data, entries: [ZipEntry]) {
+        // 1. Find the end-of-central-directory record (APPNOTE 4.4.2),
+        //    searching back past a comment of up to 65,535 bytes.
+        let eocdOffset = try findEOCD(data)
+        guard eocdOffset + 22 <= data.count else { throw ZipError.truncated }
+
+        let diskNumber = try u16(data, eocdOffset + 4)
+        let cdDisk = try u16(data, eocdOffset + 6)
+        let cdEntriesOnDisk = try u16(data, eocdOffset + 8)
+        let cdEntriesTotal = try u16(data, eocdOffset + 10)
+        var cdSize = UInt64(try u32(data, eocdOffset + 12))
+        var cdOffset = UInt64(try u32(data, eocdOffset + 16))
+        let commentLength = try u16(data, eocdOffset + 20)
+
+        guard diskNumber == 0 && cdDisk == 0 else {
+            throw ZipError.multiDiskUnsupported
+        }
+
+        // 2. The ZIP64 end-of-central-directory locator (APPNOTE 4.4.10),
+        //    which sits right before the EOCD record.
+        var zip64 = false
+        var eocd64OffsetUsed = 0
+        if cdOffset == UInt32.max || cdSize == UInt32.max
+            || cdEntriesTotal == UInt16.max || cdEntriesOnDisk == UInt16.max {
+            zip64 = true
+            let locatorOffset = eocdOffset - 20
+            guard locatorOffset >= 0 else { throw ZipError.truncated }
+            let locatorSig = try u32(data, locatorOffset)
+            guard locatorSig == 0x07064b50 else { throw ZipError.badZIP64Locator }
+            let eocd64Offset = try u64(data, locatorOffset + 8)
+            guard eocd64Offset + 56 <= UInt64(data.count) else { throw ZipError.truncated }
+            let eocd64Sig = try u32(data, Int(eocd64Offset))
+            guard eocd64Sig == 0x06064b50 else { throw ZipError.badZIP64EOCD }
+            let eocd64Size = UInt64(try u64(data, Int(eocd64Offset) + 4))
+            guard eocd64Size + 56 <= data.count else { throw ZipError.truncated }
+            let versionMadeBy = try u16(data, Int(eocd64Offset) + 12)
+            let versionNeeded = try u16(data, Int(eocd64Offset) + 14)
+            guard versionNeeded >= 45 else { throw ZipError.badZIP64EOCD }
+            cdSize = UInt64(try u64(data, Int(eocd64Offset) + 40))
+            cdOffset = UInt64(try u64(data, Int(eocd64Offset) + 48))
+            eocd64OffsetUsed = Int(eocd64Offset)
+            _ = versionMadeBy
+        }
+
+        guard cdOffset + cdSize <= UInt64(data.count) else { throw ZipError.truncated }
+        // Archives can carry a prefix before the first local header (Go's
+        // test-prefix.zip). The central directory's offsets are relative to
+        // the start of the ZIP data, not the start of the file, so compute
+        // the base the same way Go's reader does: from the end record that
+        // was actually used (the ZIP64 one when the ZIP64 path was taken).
+        let endRecordOffset = zip64 ? eocd64OffsetUsed : eocdOffset
+        var baseOffset = endRecordOffset - Int(cdSize) - Int(cdOffset)
+        guard baseOffset >= 0 else { throw ZipError.truncated }
+        // Some writers give an incorrect baseOffset: if a valid central
+        // directory entry sits at the raw offset with base 0, use base 0
+        // (Go's reader does the same, for files like test-baddirsz.zip).
+        if baseOffset > 0 {
+            let rawStart = Int(cdOffset)
+            if rawStart + 4 <= data.count,
+               try u32(data, rawStart) == 0x02014b50 {
+                baseOffset = 0
+            }
+        }
+        let cdStart = baseOffset + Int(cdOffset)
+
+        // 3. The comment follows the EOCD record.
+        let commentStart = eocdOffset + 22
+        guard commentStart + Int(commentLength) <= data.count else {
+            throw ZipError.truncated
+        }
+        let comment = Data(data[data.index(data.startIndex, offsetBy: commentStart)...]
+            .prefix(Int(commentLength)))
+
+        // 4. Parse the central directory (APPNOTE 4.3.12).
+        //
+        // Some writers give a wrong cdSize (Go's test-baddirsz.zip), so the
+        // loop reads entries until the signature stops matching or the data
+        // ends, rather than trusting cdSize alone. The entry count from the
+        // end-of-central-directory record caps the loop.
+        var entries: [ZipEntry] = []
+        var offset = cdStart
+        var count = 0
+        let maxEntries = zip64 ? Int(cdEntriesTotal) : Int(cdEntriesTotal)
+        let dataLimit = data.count
+        while offset + 46 <= dataLimit {
+            let sig = try u32(data, offset)
+            guard sig == 0x02014b50 else { break }
+            guard count < maxEntries else { break }
+
+            let flags = try u16(data, offset + 8)
+            let method = try u16(data, offset + 10)
+            let dosTime = try u16(data, offset + 12)
+            let dosDate = try u16(data, offset + 14)
+            let crc32 = try u32(data, offset + 16)
+            var compressedSize = UInt64(try u32(data, offset + 20))
+            var uncompressedSize = UInt64(try u32(data, offset + 24))
+            let nameLength = Int(try u16(data, offset + 28))
+            let extraLength = Int(try u16(data, offset + 30))
+            let commentLen = Int(try u16(data, offset + 32))
+            let versionNeeded = try u16(data, offset + 6)
+            let externalAttributes = try u32(data, offset + 38)
+            var localOffset = UInt64(try u32(data, offset + 42))
+
+            let nameStart = offset + 46
+            guard nameStart + nameLength + extraLength + commentLen <= dataLimit else {
+                throw ZipError.truncated
+            }
+            let nameData = Data(data[data.index(data.startIndex, offsetBy: nameStart)...]
+                .prefix(nameLength))
+            let extraData = Data(data[data.index(data.startIndex, offsetBy: nameStart + nameLength)...]
+                .prefix(extraLength))
+
+            // 5. The ZIP64 extra field (APPNOTE 4.5.3) replaces the 32-bit
+            //    values when they are all 0xFFFF/FFFF.
+            var extraFields: [(id: UInt16, data: Data)] = []
+            var extraOffset = 0
+            while extraOffset + 4 <= extraData.count {
+                let id = try u16(extraData, extraOffset)
+                let size = Int(try u16(extraData, extraOffset + 2))
+                guard extraOffset + 4 + size <= extraData.count else {
+                    throw ZipError.truncated
+                }
+                let payloadStart = extraData.index(extraData.startIndex, offsetBy: extraOffset + 4)
+                let payloadEnd = extraData.index(payloadStart, offsetBy: size)
+                let payload = extraData.subdata(in: payloadStart..<payloadEnd)
+                extraFields.append((id, payload))
+                if id == 0x0001 {
+                    // ZIP64: uncompressed, compressed, then local offset,
+                    // each present only when the 32-bit value is maxed.
+                    var p = 0
+                    if uncompressedSize == UInt32.max && p + 8 <= payload.count {
+                        uncompressedSize = try u64(payload, p); p += 8
+                    }
+                    if compressedSize == UInt32.max && p + 8 <= payload.count {
+                        compressedSize = try u64(payload, p); p += 8
+                    }
+                    if localOffset == UInt32.max && p + 8 <= payload.count {
+                        localOffset = try u64(payload, p); p += 8
+                    }
+                }
+                extraOffset += 4 + size
+            }
+
+            let name = try decodeName(nameData, flags: flags)
+
+            entries.append(ZipEntry(
+                name: name,
+                uncompressedSize: uncompressedSize,
+                compressedSize: compressedSize,
+                crc32: crc32,
+                method: method,
+                flags: flags,
+                dosTime: dosTime,
+                dosDate: dosDate,
+                externalAttributes: externalAttributes,
+                localHeaderOffset: localOffset,
+                versionNeededToExtract: versionNeeded,
+                extraFields: extraFields
+            ))
+
+            offset = nameStart + nameLength + extraLength + commentLen
+            count += 1
+            guard count <= 1_000_000 else { throw ZipError.tooManyEntries }
+        }
+
+        _ = cdEntriesTotal
+        _ = cdEntriesOnDisk
+        return (comment, entries)
+    }
+
+    /// Decode a name per flag bit 11 (APPNOTE 4.4.2.2 and 4.6.13).
+    private static func decodeName(_ data: Data, flags: UInt16) throws -> String {
+        if flags & (1 << 11) != 0 {
+            guard let s = String(data: data, encoding: .utf8) else {
+                throw ZipError.badUTF8Name
+            }
+            return s
+        }
+        // Code page 437 otherwise.
+        return CodePage437.decode([UInt8](data))
+    }
+
+    /// Find the end-of-central-directory record, searching back past a
+    /// comment of up to 65,535 bytes (APPNOTE 4.4.2).
+    ///
+    /// The comment length in the record is trusted but not required to
+    /// match the bytes that follow: some writers (Info-ZIP among them)
+    /// leave a trailing byte or write a short length, and readers such as
+    /// Go's take whatever remains as the comment. But a record whose stated
+    /// comment length exceeds the remaining bytes is a truncated comment,
+    /// and the archive is rejected rather than the record skipped past
+    /// (Go's issue 66869): a hidden earlier record must not win.
+    private static func findEOCD(_ data: Data) throws -> Int {
+        let minSize = 22
+        guard data.count >= minSize else { throw ZipError.truncated }
+        var offset = data.count - minSize
+        let limit = max(0, data.count - minSize - 65_535)
+        while offset >= limit {
+            if try u32(data, offset) == 0x06054b50 {
+                let commentLength = try u16(data, offset + 20)
+                guard Int(commentLength) <= data.count - offset - 22 else {
+                    throw ZipError.noEOCD
+                }
+                return offset
+            }
+            offset -= 1
+        }
+        throw ZipError.noEOCD
+    }
+
+    // MARK: - Little-endian reads
+
+    private static func u16(_ d: Data, _ offset: Int) throws -> UInt16 {
+        guard offset >= 0, offset + 2 <= d.count else { throw ZipError.truncated }
+        let start = d.index(d.startIndex, offsetBy: offset)
+        return UInt16(d[start]) | (UInt16(d[d.index(after: start)]) << 8)
+    }
+
+    private static func u32(_ d: Data, _ offset: Int) throws -> UInt32 {
+        guard offset >= 0, offset + 4 <= d.count else { throw ZipError.truncated }
+        let start = d.index(d.startIndex, offsetBy: offset)
+        var value: UInt32 = 0
+        for i in 0..<4 {
+            value |= UInt32(d[d.index(start, offsetBy: i)]) << (8 * UInt32(i))
+        }
+        return value
+    }
+
+    private static func u64(_ d: Data, _ offset: Int) throws -> UInt64 {
+        guard offset >= 0, offset + 8 <= d.count else { throw ZipError.truncated }
+        let start = d.index(d.startIndex, offsetBy: offset)
+        var value: UInt64 = 0
+        for i in 0..<8 {
+            value |= UInt64(d[d.index(start, offsetBy: i)]) << (8 * UInt64(i))
+        }
+        return value
+    }
+}
+
+/// Errors the reader throws.
+public enum ZipError: Error, CustomStringConvertible {
+    case truncated
+    case noEOCD
+    case multiDiskUnsupported
+    case badZIP64Locator
+    case badZIP64EOCD
+    case badCentralDirectory
+    case badUTF8Name
+    case tooManyEntries
+
+    public var description: String {
+        switch self {
+        case .truncated: return "archive ends in the middle of a record"
+        case .noEOCD: return "no end-of-central-directory record found"
+        case .multiDiskUnsupported: return "multi-disk archives are not supported"
+        case .badZIP64Locator: return "bad ZIP64 end-of-central-directory locator"
+        case .badZIP64EOCD: return "bad ZIP64 end-of-central-directory record"
+        case .badCentralDirectory: return "bad central directory header signature"
+        case .badUTF8Name: return "file name is not valid UTF-8"
+        case .tooManyEntries: return "too many entries"
+        }
+    }
+}
