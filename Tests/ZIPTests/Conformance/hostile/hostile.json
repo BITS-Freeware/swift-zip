@@ -1,0 +1,22 @@
+[
+  {
+    "archive": "hostile/overlapping.zip",
+    "expected_error": "overlap"
+  },
+  {
+    "archive": "hostile/local-header-disagrees.zip",
+    "expected_error": "local header disagrees with the central directory"
+  },
+  {
+    "archive": "hostile/cd-past-end.zip",
+    "expected_error": "archive ends in the middle of a record"
+  },
+  {
+    "archive": "hostile/eocd-in-comment.zip",
+    "expected_error": ""
+  },
+  {
+    "archive": "hostile/impossible-zip64.zip",
+    "expected_error": "limit exceeded"
+  }
+]
