@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** done
+- **Current milestone:** M7 (Close the gaps, 0.2.0), added after a review of 0.1.0.
 - **Last done:** M6 complete — README API guide with verified examples, CHANGELOG.md, and the v0.1.0 tag on a CI-green commit; 37 tests pass; CI green (2026-12-27).
-- **Next step:** none; the roadmap is complete. List "Move to BITS-Freeware" under Needs the Maintainer.
+- **Next step:** M7 step 1: add the public source and sink protocols and move the reader and writer onto them.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -12,7 +12,7 @@
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware when ready.
+- Move to BITS-Freeware (after M7 and `v0.2.0`).
 
 ## Log
 
