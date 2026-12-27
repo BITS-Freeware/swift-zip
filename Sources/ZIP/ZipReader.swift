@@ -93,7 +93,7 @@ public struct ZipReader {
         let diskNumber = try u16(source, eocdOffset + 4)
         let cdDisk = try u16(source, eocdOffset + 6)
         let cdEntriesOnDisk = try u16(source, eocdOffset + 8)
-        let cdEntriesTotal = try u16(source, eocdOffset + 10)
+        var cdEntriesTotal = UInt64(try u16(source, eocdOffset + 10))
         var cdSize = UInt64(try u32(source, eocdOffset + 12))
         var cdOffset = UInt64(try u32(source, eocdOffset + 16))
         let commentLength = try u16(source, eocdOffset + 20)
@@ -107,7 +107,7 @@ public struct ZipReader {
         var zip64 = false
         var eocd64OffsetUsed = 0
         if cdOffset == UInt32.max || cdSize == UInt32.max
-            || cdEntriesTotal == UInt16.max || cdEntriesOnDisk == UInt16.max {
+            || cdEntriesTotal == UInt64(UInt16.max) || cdEntriesOnDisk == UInt16.max {
             zip64 = true
             let locatorOffset = eocdOffset - 20
             guard locatorOffset >= 0 else { throw ZipError.truncated }
@@ -124,6 +124,8 @@ public struct ZipReader {
             guard versionNeeded >= 45 else { throw ZipError.badZIP64EOCD }
             cdSize = UInt64(try u64(source, Int(eocd64Offset) + 40))
             cdOffset = UInt64(try u64(source, Int(eocd64Offset) + 48))
+            // The ZIP64 record carries the real entry count.
+            cdEntriesTotal = UInt64(try u64(source, Int(eocd64Offset) + 32))
             eocd64OffsetUsed = Int(eocd64Offset)
             _ = versionMadeBy
         }
@@ -169,7 +171,7 @@ public struct ZipReader {
         var entries: [ZipEntry] = []
         var offset = cdStart
         var count = 0
-        let maxEntries = zip64 ? Int(cdEntriesTotal) : Int(cdEntriesTotal)
+        let maxEntries = Int(cdEntriesTotal)
         let dataLimit = source.count
         while offset + 46 <= dataLimit {
             let sig = try u32(source, offset)

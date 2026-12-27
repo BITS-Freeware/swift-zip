@@ -14,6 +14,9 @@ fi
 # Cross-check the writer's archives with Python's zipfile and unzip -t.
 scripts/cross-check-writer.sh
 
+# Prove the comparison fails on a deliberately wrong listing.
+scripts/cross-check-negative.sh
+
 # The M8 5 GiB gate, in release mode.
 scripts/fivegib-gate.sh
 

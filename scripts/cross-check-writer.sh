@@ -17,22 +17,58 @@ mkdir -p "$OUT"
 swift build -c release
 swift run -c release ZIPWriterCrossCheck "$OUT"
 
-# Verify each archive with unzip -t and Python's zipfile.
+# Verify each archive with unzip -t, Python's zipfile, and a field-by-field
+# comparison of zipfile's listing with the library's own.
 fail=0
 while IFS= read -r name; do
     [ -z "$name" ] && continue
     path="$OUT/$name"
+    listing="$OUT/${name%.zip}.listing.txt"
     if ! unzip -t "$path" >/dev/null 2>&1; then
         echo "unzip -t failed: $name" >&2
         fail=1
         continue
     fi
-    if ! python3 -c "
-import zipfile, sys
-z = zipfile.ZipFile(sys.argv[1])
-names = [i.filename for i in z.infolist()]
-" "$path" 2>/dev/null; then
-        echo "python zipfile failed: $name" >&2
+    # Compare zipfile's listing with the library's, field by field.
+    if ! python3 - "$path" "$listing" <<'PY'
+import sys
+import zipfile
+
+archive, listing = sys.argv[1], sys.argv[2]
+z = zipfile.ZipFile(archive)
+
+# The library's listing: one line per entry, tab-separated:
+#   name, compressedSize, uncompressedSize, crc32, method, isDir, isSymlink
+lib_lines = []
+with open(listing) as f:
+    for line in f:
+        line = line.rstrip("\n")
+        if line:
+            lib_lines.append(line.split("\t"))
+
+zf_lines = []
+for i in z.infolist():
+    unix_mode = i.external_attr >> 16
+    is_dir = i.filename.endswith("/")
+    is_symlink = (unix_mode & 0xF000) == 0xA000
+    zf_lines.append([
+        i.filename,
+        str(i.compress_size),
+        str(i.file_size),
+        "%08x" % i.CRC,
+        str(i.compress_type),
+        "1" if is_dir else "0",
+        "1" if is_symlink else "0",
+    ])
+
+if lib_lines != zf_lines:
+    print("listing mismatch:", file=sys.stderr)
+    print("  library:", lib_lines, file=sys.stderr)
+    print("  zipfile:", zf_lines, file=sys.stderr)
+    sys.exit(1)
+PY
+    then
+        echo "listing comparison failed: $name" >&2
         fail=1
         continue
     fi

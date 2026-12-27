@@ -137,6 +137,33 @@ struct ZIPWriterCrossCheck {
         // while-read loop sees every line.
         let manifestPath = URL(fileURLWithPath: outDir).appendingPathComponent("manifest.txt")
         try (manifest.joined(separator: "\n") + "\n").write(to: manifestPath, atomically: true, encoding: .utf8)
+
+        // Write the library's listing of each archive next to it, so the
+        // script can compare zipfile's listing with the library's field by
+        // field. The listing is one line per entry:
+        //   name<TAB>compressedSize<TAB>uncompressedSize<TAB>crc32<TAB>method<TAB>isDir<TAB>isSymlink
+        for name in manifest {
+            let archivePath = URL(fileURLWithPath: outDir).appendingPathComponent(name)
+            let data = try Data(contentsOf: archivePath)
+            let reader = try ZipReader(data: data)
+            var lines: [String] = []
+            for entry in reader.entries {
+                let unixMode = entry.externalAttributes >> 16
+                let isDir = entry.name.hasSuffix("/")
+                let isSymlink = (unixMode & 0xF000) == 0xA000
+                lines.append([
+                    entry.name,
+                    String(entry.compressedSize),
+                    String(entry.uncompressedSize),
+                    String(format: "%08x", entry.crc32),
+                    String(entry.method),
+                    isDir ? "1" : "0",
+                    isSymlink ? "1" : "0",
+                ].joined(separator: "\t"))
+            }
+            let listingPath = archivePath.deletingPathExtension().appendingPathExtension("listing.txt")
+            try (lines.joined(separator: "\n") + "\n").write(to: listingPath, atomically: true, encoding: .utf8)
+        }
         print("wrote \(manifest.count) archives to \(outDir)")
     }
 }
