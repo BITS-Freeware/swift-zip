@@ -22,5 +22,10 @@ let package = Package(
             dependencies: ["ZIP"],
             resources: [.copy("Conformance")]
         ),
+        .executableTarget(
+            name: "ZIPBench",
+            dependencies: ["ZIP"],
+            path: "Sources/ZIPBench"
+        ),
     ]
 )

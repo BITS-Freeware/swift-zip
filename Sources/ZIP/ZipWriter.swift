@@ -53,6 +53,8 @@ public final class ZipWriter {
     private var comment = Data()
     /// Whether to use a deterministic mode (fixed times and order).
     private let deterministic: Bool
+    /// The buffer for the entry being written in chunks.
+    private var chunkBuffer = Data()
 
     public init(deterministic: Bool = false) {
         self.deterministic = deterministic
@@ -119,6 +121,10 @@ public final class ZipWriter {
     }
 
     /// Write the data of the entry started by the last `startEntry`.
+    ///
+    /// Call this once per entry with the entry's whole data. The data
+    /// descriptor is written after the data; calling this more than once for
+    /// one entry writes a descriptor per call and corrupts the archive.
     public func writeData(_ data: Data, method: UInt16) throws {
         let compressed: Data
         let crc: UInt32
@@ -145,6 +151,49 @@ public final class ZipWriter {
         centralEntries[centralEntries.count - 1].crc32 = crc
         centralEntries[centralEntries.count - 1].compressedSize = UInt64(compressed.count)
         centralEntries[centralEntries.count - 1].uncompressedSize = UInt64(data.count)
+    }
+
+    /// Write the data of the entry in chunks. The chunks are buffered and
+    /// compressed as one stream when the entry closes; one data descriptor
+    /// is written after the last chunk. This is the way to write an entry
+    /// whose data is not held in memory at once.
+    ///
+    /// The buffer holds one entry's data, so a single entry must fit in
+    /// memory; the archive as a whole never does.
+    public func writeDataChunked(_ chunk: Data, method: UInt16, last: Bool) throws {
+        chunkBuffer.append(chunk)
+        if last {
+            try closeEntry(method: method)
+        }
+    }
+
+    /// Compress the buffered chunks and write them with one data descriptor.
+    private func closeEntry(method: UInt16) throws {
+        let compressed: Data
+        switch method {
+        case 0: // stored
+            compressed = chunkBuffer
+        case 8: // deflated
+            let out = try Deflate.deflate([UInt8](chunkBuffer), level: 6, wrapper: .raw)
+            compressed = Data(out)
+        default:
+            throw ZipError.unsupportedMethod(method)
+        }
+        output.append(compressed)
+
+        let crc = CRC32.checksum([UInt8](chunkBuffer))
+        let index = centralEntries.count - 1
+        centralEntries[index].crc32 = crc
+        centralEntries[index].compressedSize = UInt64(compressed.count)
+        centralEntries[index].uncompressedSize = UInt64(chunkBuffer.count)
+
+        // The data descriptor.
+        output.append(contentsOf: [0x50, 0x4b, 0x07, 0x08]) // sig
+        output.append(littleEndian: crc)
+        output.append(littleEndian: UInt32(clamping: compressed.count))
+        output.append(littleEndian: UInt32(clamping: chunkBuffer.count))
+
+        chunkBuffer.removeAll(keepingCapacity: true)
     }
 
     /// Finish the archive: write the central directory and the end record.
