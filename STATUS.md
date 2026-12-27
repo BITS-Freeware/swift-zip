@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M8 (Meet the M7 gates, 0.2.1), added after a review of 0.2.0. Read ROADMAP M8 first.
-- **Last done:** M8 steps 1-3 done — no paths outside the repository; the 5 GiB gate redone as a release-mode tool (generated source, record-parsing sink, regenerating read-back, every byte checked, peak 16 MiB, no CI skip); CI green (2026-12-27).
-- **Next step:** M8 step 4: the writer cross-check compares zipfile's listing with the library's field by field; then the 0.2.1 tag.
+- **Last done:** M8 complete — no external paths; the 5 GiB gate as a release-mode tool on CI with no skip (peak 16 MiB, 64 MiB over baseline); field-by-field cross-checks with a negative test; expected-failures.txt empty; CHANGELOG 0.2.1; v0.2.1 tagged on a green commit (2026-12-27).
+- **Next step:** none; M8 and the roadmap are complete.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
