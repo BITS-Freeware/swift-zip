@@ -52,3 +52,18 @@ python3 scripts/bench-python.py /path/to/scratch/bench-python-1g.zip --keep
 
 Both write the archive to the given path (the external scratch drive, per the
 repository rules), print the throughput, and keep the archive with `--keep`.
+
+## The scaling check
+
+The ROADMAP's M5 gate: reading's time grows no more than 2.2 times when the
+archive's size doubles. `ZIPBench --scaling` builds two archives (256 MiB and
+512 MiB, 2,000 mixed entries each) and times the read of each:
+
+```
+small read: 0.494 s, large read: 0.924 s, ratio: 1.87
+scaling OK (ratio <= 2.2)
+```
+
+The ratio is 1.87, under the 2.2 gate. Reading is linear in the archive's
+size: the reader walks the central directory once and reads each entry's data
+once, with no work that grows super-linearly.

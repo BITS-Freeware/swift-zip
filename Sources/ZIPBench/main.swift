@@ -97,5 +97,67 @@ struct ZIPBench {
         } else {
             try FileManager.default.removeItem(atPath: outputPath)
         }
+
+        // The scaling check: reading's time grows no more than 2.2x when the
+        // archive's size doubles. Build archives at two sizes and compare the
+        // read times.
+        if CommandLine.arguments.contains("--scaling") {
+            try scalingCheck()
+        }
+    }
+
+    /// The M5 scaling check: read archives at two sizes and check that the
+    /// read time grows no more than 2.2x when the size doubles.
+    static func scalingCheck() throws {
+        print("scaling check: reading at two sizes")
+        let smallSize = 256 << 20 // 256 MiB
+        let largeSize = 512 << 20 // 512 MiB
+        let entryCount = 2000
+        let perEntrySmall = smallSize / entryCount
+        let perEntryLarge = largeSize / entryCount
+
+        func buildArchive(size: Int, perEntry: Int, path: String) throws -> Data {
+            let writer = ZipWriter()
+            let chunk = Data(repeating: 0x61, count: 1024)
+            for i in 0..<entryCount {
+                let method: UInt16 = (i % 2 == 0) ? 0 : 8
+                writer.startEntry(ZipWriteEntry(name: "entry-\(i).bin", method: method))
+                var written = 0
+                while written < perEntry {
+                    let n = min(chunk.count, perEntry - written)
+                    let isLast = (written + n) >= perEntry
+                    try writer.writeDataChunked(chunk.prefix(n), method: method, last: isLast)
+                    written += n
+                }
+            }
+            let archive = try writer.finish()
+            try archive.write(to: URL(fileURLWithPath: path))
+            return archive
+        }
+
+        func timeRead(_ data: Data) -> Double {
+            let start = Date()
+            let reader = try! ZipReader(data: data)
+            for entry in reader.entries {
+                let entryReader = ZipEntryReader(data: data, entry: entry, baseOffset: reader.baseOffset)
+                _ = try! entryReader.readData()
+            }
+            return Date().timeIntervalSince(start)
+        }
+
+        let scratch = "/Volumes/BITS-m02-e01/hermes/geist9/scratch"
+        let smallPath = scratch + "/bench-scale-small.zip"
+        let largePath = scratch + "/bench-scale-large.zip"
+        let small = try buildArchive(size: smallSize, perEntry: perEntrySmall, path: smallPath)
+        let large = try buildArchive(size: largeSize, perEntry: perEntryLarge, path: largePath)
+
+        let smallTime = timeRead(small)
+        let largeTime = timeRead(large)
+        let ratio = largeTime / smallTime
+        print(String(format: "small read: %.3f s, large read: %.3f s, ratio: %.2f", smallTime, largeTime, ratio))
+        print(ratio <= 2.2 ? "scaling OK (ratio <= 2.2)" : "scaling FAILED (ratio > 2.2)")
+
+        try FileManager.default.removeItem(atPath: smallPath)
+        try FileManager.default.removeItem(atPath: largePath)
     }
 }
