@@ -41,10 +41,10 @@ public struct ZipWriteEntry {
 /// and Unix extra fields, directories, symlinks, comments, and a
 /// deterministic mode that gives the same bytes for the same input.
 ///
-/// The writer works over `Data` for now; a true incremental sink comes with
-/// the file handle in a later step.
+/// The writer streams to a `ZipSink`; the `Data` entry point (`finish()`) is
+/// a thin wrapper over `ZipDataSink`.
 public final class ZipWriter {
-    private var output = Data()
+    private var sink: ZipSink
     /// The offsets of each entry's local header, in order.
     private var localOffsets: [UInt64] = []
     /// The central directory entries, in order.
@@ -58,11 +58,19 @@ public final class ZipWriter {
 
     public init(deterministic: Bool = false) {
         self.deterministic = deterministic
+        self.sink = ZipDataSink()
+    }
+
+    /// Write to an existing sink. The writer streams to it; the archive is
+    /// never held in memory by the writer.
+    public init(sink: ZipSink, deterministic: Bool = false) {
+        self.deterministic = deterministic
+        self.sink = sink
     }
 
     /// Write one entry. Feed its data with `writeData` after this call.
-    public func startEntry(_ entry: ZipWriteEntry) {
-        let localOffset = UInt64(output.count)
+    public func startEntry(_ entry: ZipWriteEntry) throws {
+        let localOffset = UInt64(sink.count)
         localOffsets.append(localOffset)
 
         // The extra fields: the extended timestamp (0x5455) and the Info-ZIP
@@ -89,22 +97,24 @@ public final class ZipWriter {
 
         // The local header. The sizes are zero here; the data descriptor
         // after the data carries them (flag bit 3).
-        output.append(contentsOf: [0x50, 0x4b, 0x03, 0x04]) // sig
-        output.append(littleEndian: UInt16(0x002D)) // version needed (4.5 for ZIP64)
+        var b = ZipByteBuilder()
+        b.signature(0x04034b50)
+        b.u16(0x002D) // version needed (4.5 for ZIP64)
         let flags: UInt16 = 0x08 | 0x0800 // data descriptor + UTF-8 name
-        output.append(littleEndian: flags)
-        output.append(littleEndian: entry.method)
+        b.u16(flags)
+        b.u16(entry.method)
         let (dosTime, dosDate) = dosDateTime(entry.lastMod)
-        output.append(littleEndian: dosTime)
-        output.append(littleEndian: dosDate)
-        output.append(contentsOf: [0x00, 0x00, 0x00, 0x00]) // crc (descriptor)
-        output.append(contentsOf: [0x00, 0x00, 0x00, 0x00]) // compressed (descriptor)
-        output.append(contentsOf: [0x00, 0x00, 0x00, 0x00]) // uncompressed (descriptor)
+        b.u16(dosTime)
+        b.u16(dosDate)
+        b.u32(0) // crc (descriptor)
+        b.u32(0) // compressed (descriptor)
+        b.u32(0) // uncompressed (descriptor)
         let nameData = Data(entry.name.utf8)
-        output.append(littleEndian: UInt16(nameData.count))
-        output.append(littleEndian: UInt16(extra.count))
-        output.append(nameData)
-        output.append(extra)
+        b.u16(UInt16(nameData.count))
+        b.u16(UInt16(extra.count))
+        b.bytes(nameData)
+        b.bytes(extra)
+        try sink.write(b.data)
 
         // Remember the entry for the central directory.
         centralEntries.append(CentralEntry(
@@ -139,13 +149,15 @@ public final class ZipWriter {
         default:
             throw ZipError.unsupportedMethod(method)
         }
-        output.append(compressed)
+        try sink.write(compressed)
 
         // The data descriptor.
-        output.append(contentsOf: [0x50, 0x4b, 0x07, 0x08]) // sig
-        output.append(littleEndian: crc)
-        output.append(littleEndian: UInt32(clamping: compressed.count))
-        output.append(littleEndian: UInt32(clamping: data.count))
+        var b = ZipByteBuilder()
+        b.signature(0x08074b50)
+        b.u32(crc)
+        b.u32(UInt32(clamping: compressed.count))
+        b.u32(UInt32(clamping: data.count))
+        try sink.write(b.data)
 
         // Update the central entry's sizes.
         centralEntries[centralEntries.count - 1].crc32 = crc
@@ -179,7 +191,7 @@ public final class ZipWriter {
         default:
             throw ZipError.unsupportedMethod(method)
         }
-        output.append(compressed)
+        try sink.write(compressed)
 
         let crc = CRC32.checksum([UInt8](chunkBuffer))
         let index = centralEntries.count - 1
@@ -188,10 +200,12 @@ public final class ZipWriter {
         centralEntries[index].uncompressedSize = UInt64(chunkBuffer.count)
 
         // The data descriptor.
-        output.append(contentsOf: [0x50, 0x4b, 0x07, 0x08]) // sig
-        output.append(littleEndian: crc)
-        output.append(littleEndian: UInt32(clamping: compressed.count))
-        output.append(littleEndian: UInt32(clamping: chunkBuffer.count))
+        var b = ZipByteBuilder()
+        b.signature(0x08074b50)
+        b.u32(crc)
+        b.u32(UInt32(clamping: compressed.count))
+        b.u32(UInt32(clamping: chunkBuffer.count))
+        try sink.write(b.data)
 
         chunkBuffer.removeAll(keepingCapacity: true)
     }
@@ -199,10 +213,11 @@ public final class ZipWriter {
     /// Finish the archive: write the central directory and the end record.
     public func finish(comment: Data = Data()) throws -> Data {
         self.comment = comment
-        let cdOffset = UInt64(output.count)
+        let cdOffset = UInt64(sink.count)
 
         // The central directory. Each entry carries its extra fields; a
         // ZIP64 extra field is added when a value doesn't fit 32 bits.
+        var b = ZipByteBuilder()
         for entry in centralEntries {
             var extra = entry.extra
             let compressedSize = entry.compressedSize ?? 0
@@ -214,55 +229,66 @@ public final class ZipWriter {
             if needsZIP64 {
                 // ZIP64: uncompressed, compressed, then local offset, each
                 // present only when the 32-bit value is the max.
-                var zip64 = Data()
+                var zip64 = ZipByteBuilder()
                 if uncompressedSize > UInt32.max {
-                    zip64.append(littleEndian: uncompressedSize)
+                    zip64.u64(uncompressedSize)
                 }
                 if compressedSize > UInt32.max {
-                    zip64.append(littleEndian: compressedSize)
+                    zip64.u64(compressedSize)
                 }
                 if localOffset > UInt32.max {
-                    zip64.append(littleEndian: localOffset)
+                    zip64.u64(localOffset)
                 }
-                extra.append(littleEndian: UInt16(0x0001))
-                extra.append(littleEndian: UInt16(zip64.count))
-                extra.append(zip64)
+                var header = ZipByteBuilder()
+                header.u16(0x0001)
+                header.u16(UInt16(zip64.data.count))
+                extra.append(header.data)
+                extra.append(zip64.data)
             }
-            output.append(contentsOf: [0x50, 0x4b, 0x01, 0x02]) // sig
-            output.append(littleEndian: UInt16(0x031E)) // version made by (Unix, 3.0)
-            output.append(littleEndian: UInt16(0x002D)) // version needed (4.5 for ZIP64)
-            output.append(littleEndian: entry.flags)
-            output.append(littleEndian: entry.method)
-            output.append(littleEndian: entry.dosTime)
-            output.append(littleEndian: entry.dosDate)
-            output.append(littleEndian: entry.crc32 ?? 0)
-            output.append(littleEndian: UInt32(clamping: compressedSize))
-            output.append(littleEndian: UInt32(clamping: uncompressedSize))
+            b.reset()
+            b.signature(0x02014b50)
+            b.u16(0x031E) // version made by (Unix, 3.0)
+            b.u16(0x002D) // version needed (4.5 for ZIP64)
+            b.u16(entry.flags)
+            b.u16(entry.method)
+            b.u16(entry.dosTime)
+            b.u16(entry.dosDate)
+            b.u32(entry.crc32 ?? 0)
+            b.u32(UInt32(clamping: compressedSize))
+            b.u32(UInt32(clamping: uncompressedSize))
             let nameData = Data(entry.name.utf8)
-            output.append(littleEndian: UInt16(nameData.count))
-            output.append(littleEndian: UInt16(extra.count))
-            output.append(littleEndian: UInt16(0)) // comment length
-            output.append(littleEndian: UInt16(0)) // disk number
-            output.append(littleEndian: entry.internalAttributes)
-            output.append(littleEndian: entry.externalAttributes)
-            output.append(littleEndian: UInt32(clamping: localOffset))
-            output.append(nameData)
-            output.append(extra)
+            b.u16(UInt16(nameData.count))
+            b.u16(UInt16(extra.count))
+            b.u16(0) // comment length
+            b.u16(0) // disk number
+            b.u16(entry.internalAttributes)
+            b.u32(entry.externalAttributes)
+            b.u32(UInt32(clamping: localOffset))
+            b.bytes(nameData)
+            b.bytes(extra)
+            try sink.write(b.data)
         }
-        let cdSize = UInt64(output.count) - cdOffset
+        let cdSize = UInt64(sink.count) - cdOffset
 
         // The end of central directory record.
-        output.append(contentsOf: [0x50, 0x4b, 0x05, 0x06]) // sig
-        output.append(littleEndian: UInt16(0)) // disk number
-        output.append(littleEndian: UInt16(0)) // disk with CD
-        output.append(littleEndian: UInt16(clamping: centralEntries.count))
-        output.append(littleEndian: UInt16(clamping: centralEntries.count))
-        output.append(littleEndian: UInt32(clamping: cdSize))
-        output.append(littleEndian: UInt32(clamping: cdOffset))
-        output.append(littleEndian: UInt16(comment.count))
-        output.append(comment)
+        var e = ZipByteBuilder()
+        e.signature(0x06054b50)
+        e.u16(0) // disk number
+        e.u16(0) // disk with CD
+        e.u16(UInt16(clamping: centralEntries.count))
+        e.u16(UInt16(clamping: centralEntries.count))
+        e.u32(UInt32(clamping: cdSize))
+        e.u32(UInt32(clamping: cdOffset))
+        e.u16(UInt16(comment.count))
+        e.bytes(comment)
+        try sink.write(e.data)
 
-        return output
+        // Return the accumulated bytes when the sink is a Data sink.
+        if let dataSink = sink as? ZipDataSink {
+            return dataSink.data
+        }
+        // For other sinks, the caller reads from the sink; return empty.
+        return Data()
     }
 
     // MARK: - Helpers
@@ -295,6 +321,44 @@ public final class ZipWriter {
         let dosTime = UInt16((hour << 11) | (minute << 5) | (second / 2))
         let dosDate = UInt16(((year - 1980) << 9) | (month << 5) | day)
         return (dosTime, dosDate)
+    }
+}
+
+
+// MARK: - Byte builder
+
+/// Builds little-endian bytes for the sink, one record at a time.
+struct ZipByteBuilder {
+    private var bytes = Data()
+
+    mutating func u16(_ value: UInt16) {
+        bytes.append(UInt8(value & 0xFF))
+        bytes.append(UInt8((value >> 8) & 0xFF))
+    }
+    mutating func u32(_ value: UInt32) {
+        bytes.append(UInt8(value & 0xFF))
+        bytes.append(UInt8((value >> 8) & 0xFF))
+        bytes.append(UInt8((value >> 16) & 0xFF))
+        bytes.append(UInt8((value >> 24) & 0xFF))
+    }
+    mutating func u64(_ value: UInt64) {
+        for i in 0..<8 {
+            bytes.append(UInt8((value >> (8 * UInt64(i))) & 0xFF))
+        }
+    }
+    mutating func bytes(_ data: Data) {
+        bytes.append(data)
+    }
+    mutating func signature(_ value: UInt32) {
+        u32(value)
+    }
+
+    /// The built bytes.
+    var data: Data { bytes }
+
+    /// Reset for the next record.
+    mutating func reset() {
+        bytes.removeAll(keepingCapacity: true)
     }
 }
 

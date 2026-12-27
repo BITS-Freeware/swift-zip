@@ -6,9 +6,9 @@ final class ZipWriterTests: XCTestCase {
     /// Write a small archive and read it back with the directory reader.
     func testRoundTrip() throws {
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
         try w.writeData(Data("hello world\n".utf8), method: 0)
-        w.startEntry(ZipWriteEntry(name: "sub/nested.txt", method: 8))
+        try w.startEntry(ZipWriteEntry(name: "sub/nested.txt", method: 8))
         try w.writeData(Data("nested file\n".utf8), method: 8)
         let archive = try w.finish()
 
@@ -35,7 +35,7 @@ final class ZipWriterTests: XCTestCase {
     func testDeterministic() throws {
         func build() throws -> Data {
             let w = ZipWriter(deterministic: true)
-            w.startEntry(ZipWriteEntry(
+            try w.startEntry(ZipWriteEntry(
                 name: "a.txt",
                 method: 8,
                 lastMod: Date(timeIntervalSince1970: 1_700_000_000)
@@ -59,7 +59,7 @@ final class ZipWriterTests: XCTestCase {
     /// A comment survives the round trip.
     func testComment() throws {
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
         try w.writeData(Data("x".utf8), method: 0)
         let comment = Data("a comment".utf8)
         let archive = try w.finish(comment: comment)

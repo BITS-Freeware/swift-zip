@@ -6,7 +6,7 @@ final class ZipLimitsTests: XCTestCase {
     /// A small archive with one entry.
     private func smallArchive() throws -> Data {
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
         try w.writeData(Data("hello".utf8), method: 0)
         return try w.finish()
     }
@@ -65,7 +65,7 @@ final class ZipLimitsTests: XCTestCase {
     func testMaxCompressionRatio() throws {
         // Write a highly compressible entry: 1000 bytes of zeros.
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "zeros.bin", method: 8))
+        try w.startEntry(ZipWriteEntry(name: "zeros.bin", method: 8))
         try w.writeData(Data(repeating: 0, count: 1000), method: 8)
         let data = try w.finish()
         let reader = try ZipReader(data: data)
@@ -82,7 +82,7 @@ final class ZipLimitsTests: XCTestCase {
     /// A short name limit rejects a long name.
     func testMaxNameLength() throws {
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: String(repeating: "a", count: 100), method: 0))
+        try w.startEntry(ZipWriteEntry(name: String(repeating: "a", count: 100), method: 0))
         try w.writeData(Data("x".utf8), method: 0)
         let data = try w.finish()
         let reader = try ZipReader(data: data)

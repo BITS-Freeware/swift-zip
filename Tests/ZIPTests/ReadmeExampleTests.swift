@@ -9,7 +9,7 @@ final class ReadmeExampleTests: XCTestCase {
     func testReadArchive() throws {
         // Build a small archive first.
         let writer = ZipWriter()
-        writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
+        try writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
         try writer.writeData(Data("hello world\n".utf8), method: 0)
         let data = try writer.finish()
 
@@ -26,7 +26,7 @@ final class ReadmeExampleTests: XCTestCase {
     /// Reading an entry's data: the guide's second example.
     func testReadEntryData() throws {
         let writer = ZipWriter()
-        writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
+        try writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
         try writer.writeData(Data("hello world\n".utf8), method: 0)
         let data = try writer.finish()
 
@@ -40,9 +40,9 @@ final class ReadmeExampleTests: XCTestCase {
     /// Writing an archive: the guide's third example.
     func testWriteArchive() throws {
         let writer = ZipWriter()
-        writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
+        try writer.startEntry(ZipWriteEntry(name: "hello.txt", method: 0))
         try writer.writeData(Data("hello world\n".utf8), method: 0)
-        writer.startEntry(ZipWriteEntry(name: "nested.txt", method: 8))
+        try writer.startEntry(ZipWriteEntry(name: "nested.txt", method: 8))
         try writer.writeData(Data("nested file\n".utf8), method: 8)
         let archive = try writer.finish()
 
@@ -56,7 +56,7 @@ final class ReadmeExampleTests: XCTestCase {
     /// Safety limits: the guide's fourth example.
     func testSafetyLimits() throws {
         let writer = ZipWriter()
-        writer.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
+        try writer.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
         try writer.writeData(Data("x".utf8), method: 0)
         let data = try writer.finish()
         let reader = try ZipReader(data: data)

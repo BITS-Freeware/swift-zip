@@ -6,9 +6,9 @@ final class ZipOverlapTests: XCTestCase {
     /// A normal archive has no overlaps.
     func testNoOverlap() throws {
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
         try w.writeData(Data("aaa".utf8), method: 0)
-        w.startEntry(ZipWriteEntry(name: "b.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "b.txt", method: 0))
         try w.writeData(Data("bbb".utf8), method: 0)
         let archive = try w.finish()
         let reader = try ZipReader(data: archive)
@@ -21,7 +21,7 @@ final class ZipOverlapTests: XCTestCase {
         // This is a simplified overlap: two entries with the same local
         // header offset.
         let w = ZipWriter()
-        w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
+        try w.startEntry(ZipWriteEntry(name: "a.txt", method: 0))
         try w.writeData(Data("aaa".utf8), method: 0)
         let archive = try w.finish()
         let reader = try ZipReader(data: archive)

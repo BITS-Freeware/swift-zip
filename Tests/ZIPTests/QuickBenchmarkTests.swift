@@ -16,7 +16,7 @@ final class QuickBenchmarkTests: XCTestCase {
         let chunk = Data(repeating: 0x61, count: 1024)
         for i in 0..<entryCount {
             let method: UInt16 = (i % 2 == 0) ? 0 : 8
-            writer.startEntry(ZipWriteEntry(name: "entry-\(i).bin", method: method))
+            try writer.startEntry(ZipWriteEntry(name: "entry-\(i).bin", method: method))
             var written = 0
             while written < perEntry {
                 let n = min(chunk.count, perEntry - written)
