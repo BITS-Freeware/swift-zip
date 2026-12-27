@@ -6,6 +6,48 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Changed
+
+- **API change:** the reader and writer now work through public source and
+  sink protocols. `ZipReader.init(source:)` reads through a `ZipSource`
+  (random access; adapters for `Data` and a file handle) without loading the
+  whole archive; `ZipWriter` streams to a `ZipSink` (seekable or not, with
+  adapters for `Data` and a file handle). The `Data` entry points
+  (`init(data:)`, `finish()`) stay as thin wrappers.
+
+### Added
+
+- True streaming for entries larger than memory: `ZipStreamWriter` compresses
+  per chunk through swift-deflate's `StreamingDeflate`, and
+  `ZipStreamingEntryReader` inflates per chunk through `StreamingInflate`.
+- The 5 GiB ZIP64 gate: a test that writes and reads back a >5 GiB ZIP64
+  archive through checking sinks and generated sources, with the peak memory
+  measured by `getrusage` (27 MiB, under the 512 MiB limit).
+- Writer cross-checks: a release-mode tool writes a fixed set of archives
+  (both methods, seekable and non-seekable sinks, ZIP64 by size and count,
+  UTF-8 names, empty files, directories, symbolic links, comments,
+  deterministic mode), and `check.sh` verifies each with Python's `zipfile`
+  and `unzip -t`.
+- Hostile archives: the 1,000:1 ratio bomb, path-escape names (absolute,
+  `..`, backslash, drive-letter), and a two-hop symlink chain that escapes
+  the target.
+- APPNOTE overrides in the fixture script for the three Go archives where
+  Python's `zipfile` disagrees with APPNOTE, so `expected-failures.txt` is
+  empty.
+- Decision records: `docs/decisions/0001-deflate.md`,
+  `0002-python-archives.md`, and `0003-source-sink.md`.
+
+### Fixed
+
+- `ZipFileSource.read` wraps `FileHandle.readData` in an `autoreleasepool` on
+  Darwin; Foundation's `readData` leaks its result otherwise, and a long read
+  loop grew the resident set by the whole archive.
+- The writer now writes the ZIP64 end-of-central-directory record and its
+  locator when the entry count or the central directory's size exceeds 32
+  bits, so ZIP64-by-count archives are valid.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
