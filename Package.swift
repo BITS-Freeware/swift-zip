@@ -32,5 +32,10 @@ let package = Package(
             dependencies: ["ZIP"],
             path: "Sources/ZIPWriterCrossCheck"
         ),
+        .executableTarget(
+            name: "FiveGiBGate",
+            dependencies: ["ZIP"],
+            path: "Sources/FiveGiBGate"
+        ),
     ]
 )

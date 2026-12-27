@@ -14,4 +14,7 @@ fi
 # Cross-check the writer's archives with Python's zipfile and unzip -t.
 scripts/cross-check-writer.sh
 
+# The M8 5 GiB gate, in release mode.
+scripts/fivegib-gate.sh
+
 python3 scripts/run-bounded.py "${TEST_TIMEOUT:-600}" swift test
