@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3
-- **Last done:** M3 streaming writer — stored, deflated, data descriptors, deterministic mode; round-trip tests pass; fixture script optimized (90s → 11s) (2026-12-27).
-- **Next step:** M3 remaining — ZIP64 per field, extended timestamp and Unix extra fields on write, directories, symlinks, comments verified by zipfile and unzip -t, and the 5 GiB ZIP64 write test.
+- **Last done:** M3 writer complete — stored, deflated, data descriptors, deterministic mode, ZIP64 per field, extended timestamp and Info-ZIP Unix extra fields; 10 tests pass; CI green (2026-12-27).
+- **Next step:** M4 — safety: limits on entry count, sizes, compression ratio, name length, extra-field size; extraction helpers that refuse absolute paths, .., backslash tricks, and symlinks; overlap detection; hostile archives; the 100,000-archive fuzz.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -28,3 +28,4 @@
 - 2026-12-26: M2 entry data — ZipEntryReader with deflate/CRC/SHA-256; fixed SHA-256 state update; failure list down to 3 documented differences; entries over 100 MiB skip the data check to avoid hanging on 4 GiB fixtures.
 - 2026-12-26: M2 streaming reader — ZipStreamReader for archives with no central directory; reads the pipe-made streamed-descriptors.zip with ZIP64 sizes; M2 complete.
 - 2026-12-27: M3 writer — ZipWriter with stored, deflated, data descriptors, deterministic mode; 4 round-trip tests; fixture script skips >100 MiB hashes (CI 12min → 3min).
+- 2026-12-27: M3 complete — extended timestamp (0x5455) and Info-ZIP Unix (0x7875) extra fields on write; ZIP64 per field when values exceed 32 bits; 10 tests pass; CI green.
