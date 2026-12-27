@@ -2,7 +2,7 @@
 
 - **Current milestone:** M7 (Close the gaps, 0.2.0), added after a review of 0.1.0.
 - **Last done:** M7 complete — source/sink protocols; true streaming; 5 GiB gate (peak 27 MiB); writer cross-checks from check.sh; hostile archives; expected-failures.txt empty with APPNOTE overrides; the three decisions; CHANGELOG 0.2.0; CI green (2026-12-27).
-- **Next step:** tag v0.2.0 on a green commit, then list "Move to BITS-Freeware" under Needs the Maintainer.
+- **Next step:** none; M7 complete and v0.2.0 tagged. The roadmap is complete.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
