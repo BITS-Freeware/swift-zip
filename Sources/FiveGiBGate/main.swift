@@ -53,7 +53,7 @@ struct FiveGiBGate {
         /// A chunk of the pattern starting at the given offset.
         func chunk(at offset: UInt64, count: Int) -> Data {
             var data = Data(count: count)
-            data.withUnsafeMutableBytes { raw in
+            data.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
                 var s = Self.state(after: offset, from: seed)
                 for j in 0..<count {
                     s = s &* Self.a &+ Self.c
