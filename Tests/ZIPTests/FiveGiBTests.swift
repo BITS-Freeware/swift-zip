@@ -134,8 +134,8 @@ final class FiveGiBTests: XCTestCase {
         _ = getrusage(RUSAGE_SELF, &usage)
         return UInt64(usage.ru_maxrss) // bytes on macOS
         #else
-        // On Linux, RUSAGE_SELF is an Int32 constant.
-        _ = getrusage(RUSAGE_SELF.0, &usage)
+        // On Linux, RUSAGE_SELF is an Int32; pass it through Int32().
+        _ = getrusage(Int32(RUSAGE_SELF.rawValue), &usage)
         return UInt64(usage.ru_maxrss) * 1024 // KiB on Linux
         #endif
     }
