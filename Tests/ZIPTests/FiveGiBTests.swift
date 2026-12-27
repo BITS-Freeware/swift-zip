@@ -130,10 +130,12 @@ final class FiveGiBTests: XCTestCase {
     /// The peak resident set size in bytes, via getrusage.
     static func peakMemoryBytes() throws -> UInt64 {
         var usage = rusage()
-        getrusage(RUSAGE_SELF, &usage)
-        #if os(macOS)
+        #if canImport(Darwin)
+        _ = getrusage(RUSAGE_SELF, &usage)
         return UInt64(usage.ru_maxrss) // bytes on macOS
         #else
+        // On Linux, RUSAGE_SELF is an Int32 constant.
+        _ = getrusage(RUSAGE_SELF.0, &usage)
         return UInt64(usage.ru_maxrss) * 1024 // KiB on Linux
         #endif
     }
