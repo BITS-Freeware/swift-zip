@@ -21,10 +21,11 @@ data (the first local header), and the central directory contains all entries.
 For `test-badbase.zip` and `test-baddirsz.zip`, the central directory has two
 entries (`test.txt` and `gophercolor16x16.png`), and both should be listed.
 
-**Decision:** follow APPNOTE and Go. The fixture (`expected.json`) is generated
-by Python's `zipfile`, which is wrong for these two archives, so the harness
-lists them as expected failures with a note. The reader implements the
-APPNOTE-correct behavior.
+**Decision:** follow APPNOTE and Go. The fixture (`expected.json`) now carries
+an APPNOTE override for these two archives (in `scripts/make-fixtures.py`,
+stating APPNOTE 4.4.1 and the correct two-entry listing), so the harness
+compares against the APPNOTE-correct listing and `expected-failures.txt` is
+empty. The reader implements the APPNOTE-correct behavior.
 
 ## Python's `zipfile` reads a truncated end-of-central-directory comment
 
@@ -36,6 +37,7 @@ one. Python's `zipfile` accepts it and lists the entry.
 APPNOTE says the comment length in the end-of-central-directory record must
 match the bytes that follow, or the archive is malformed.
 
-**Decision:** follow APPNOTE and Go. The reader rejects the archive. The fixture
-lists the entry (Python's view), so the harness lists the error as an expected
-failure.
+**Decision:** follow APPNOTE and Go. The reader rejects the archive. The
+fixture now carries an APPNOTE override (in `scripts/make-fixtures.py`, stating
+APPNOTE 4.4.2 and the expected error), so the harness expects the rejection and
+`expected-failures.txt` is empty.

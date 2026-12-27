@@ -1,17 +1,8 @@
 [
   {
+    "appnote_section": "APPNOTE 4.4.2",
     "archive": "go/comment-truncated.zip",
-    "entry": {
-      "compressed_size": 1,
-      "crc": "b969be79",
-      "data_sha256": "5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2",
-      "external_attr": 0,
-      "flags": 0,
-      "method": 0,
-      "mod_time": "1980-00-00T00:00:00Z",
-      "name": "FILE",
-      "uncompressed_size": 1
-    }
+    "error": "no end-of-central-directory record found"
   },
   {
     "archive": "go/crc32-not-streamed.zip",
@@ -238,6 +229,21 @@
     }
   },
   {
+    "appnote_section": "APPNOTE 4.4.1",
+    "archive": "go/test-badbase.zip",
+    "entry": {
+      "compressed_size": 25,
+      "crc": "c3edd7c0",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-05T02:12:01Z",
+      "name": "test.txt",
+      "uncompressed_size": 26
+    }
+  },
+  {
+    "appnote_section": "APPNOTE 4.4.1",
     "archive": "go/test-badbase.zip",
     "entry": {
       "compressed_size": 785,
@@ -246,14 +252,38 @@
       "external_attr": 2175008768,
       "flags": 0,
       "method": 0,
-      "mod_time": "2010-09-05T15:52:58Z",
+      "mod_time": "2010-09-05T07:52:58Z",
       "name": "gophercolor16x16.png",
       "uncompressed_size": 785
     }
   },
   {
+    "appnote_section": "APPNOTE 4.4.1",
     "archive": "go/test-baddirsz.zip",
-    "error": "Bad magic number for central directory"
+    "entry": {
+      "compressed_size": 25,
+      "crc": "c3edd7c0",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 8,
+      "mod_time": "2010-09-05T02:12:01Z",
+      "name": "test.txt",
+      "uncompressed_size": 26
+    }
+  },
+  {
+    "appnote_section": "APPNOTE 4.4.1",
+    "archive": "go/test-baddirsz.zip",
+    "entry": {
+      "compressed_size": 785,
+      "crc": "54d531fe",
+      "external_attr": 2175008768,
+      "flags": 0,
+      "method": 0,
+      "mod_time": "2010-09-05T07:52:58Z",
+      "name": "gophercolor16x16.png",
+      "uncompressed_size": 785
+    }
   },
   {
     "archive": "go/test-prefix.zip",

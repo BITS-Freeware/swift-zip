@@ -11,4 +11,7 @@ if ! git diff --quiet -- Tests/ZIPTests/Conformance/expected.json; then
     exit 1
 fi
 
+# Cross-check the writer's archives with Python's zipfile and unzip -t.
+scripts/cross-check-writer.sh
+
 python3 scripts/run-bounded.py "${TEST_TIMEOUT:-600}" swift test

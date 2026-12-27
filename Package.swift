@@ -27,5 +27,10 @@ let package = Package(
             dependencies: ["ZIP"],
             path: "Sources/ZIPBench"
         ),
+        .executableTarget(
+            name: "ZIPWriterCrossCheck",
+            dependencies: ["ZIP"],
+            path: "Sources/ZIPWriterCrossCheck"
+        ),
     ]
 )

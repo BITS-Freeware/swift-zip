@@ -1,3 +1,0 @@
-go/comment-truncated.zip:error truncated end-of-central-directory comment (APPNOTE requires the comment length to match; Go rejects, Python reads)
-go/test-badbase.zip:count fixture says 1 entry (Python's zipfile miscomputes the prepended-data offset); APPNOTE and Go say 2
-go/test-baddirsz.zip:count fixture says 1 entry (Python's zipfile miscomputes the prepended-data offset); APPNOTE and Go say 2

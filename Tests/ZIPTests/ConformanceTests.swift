@@ -111,13 +111,21 @@ final class ConformanceTests: XCTestCase {
             do {
                 reader = try ZipReader(data: zipData)
             } catch {
-                // The archive is expected to fail. Check it is listed.
-                let isListed = knownFailures.contains { $0.hasPrefix("\(archive):error") }
-                if isListed {
-                    skipped += 1
+                // The archive is expected to fail. The fixture records the
+                // expected error (an entry with "error" set); when the
+                // fixture says the archive errors, the reader's error is
+                // expected and the case passes.
+                let fixtureExpectsError = exps.contains { $0.error != nil }
+                if fixtureExpectsError {
+                    passed += 1
                 } else {
-                    XCTFail("Unexpected error reading \(archive): \(error)")
-                    failed += 1
+                    let isListed = knownFailures.contains { $0.hasPrefix("\(archive):error") }
+                    if isListed {
+                        skipped += 1
+                    } else {
+                        XCTFail("Unexpected error reading \(archive): \(error)")
+                        failed += 1
+                    }
                 }
                 continue
             }

@@ -137,6 +137,100 @@ def process_archive(path, relpath, entries):
     process_archive_bytes(data, relpath, entries)
 
 
+# APPNOTE overrides: archives where Python's zipfile disagrees with APPNOTE
+# (and Go). The override states the APPNOTE section and the correct listing,
+# so the fixture matches APPNOTE and expected-failures.txt can be empty.
+# See docs/DIFFERENCES.md for each case.
+APPNOTE_OVERRIDES = {
+    # Go's comment-truncated.zip: a truncated end-of-central-directory
+    # comment. APPNOTE 4.4.2 requires the comment length to match the bytes
+    # that follow; Go rejects the archive. Python reads it. The override
+    # records the rejection.
+    "go/comment-truncated.zip": {
+        "section": "APPNOTE 4.4.2",
+        "error": "no end-of-central-directory record found",
+    },
+    # Go's test-badbase.zip and test-baddirsz.zip: Python's zipfile
+    # miscomputes the prepended-data offset and lists the wrong entries or
+    # fails. APPNOTE 4.4.1 says the central directory offset is relative to
+    # the start of the ZIP data; the archives have two entries each. The
+    # override records the APPNOTE-correct listing.
+    "go/test-badbase.zip": {
+        "section": "APPNOTE 4.4.1",
+        "entries": [
+            {
+                "name": "test.txt",
+                "compressed_size": 25,
+                "uncompressed_size": 26,
+                "crc": "c3edd7c0",
+                "method": 8,
+                "flags": 0,
+                "external_attr": 2175008768,
+                "mod_time": "2010-09-05T02:12:01Z",
+            },
+            {
+                "name": "gophercolor16x16.png",
+                "compressed_size": 785,
+                "uncompressed_size": 785,
+                "crc": "54d531fe",
+                "method": 0,
+                "flags": 0,
+                "external_attr": 2175008768,
+                "mod_time": "2010-09-05T07:52:58Z",
+                "data_error": "Bad magic number for file header",
+            },
+        ],
+    },
+    "go/test-baddirsz.zip": {
+        "section": "APPNOTE 4.4.1",
+        "entries": [
+            {
+                "name": "test.txt",
+                "compressed_size": 25,
+                "uncompressed_size": 26,
+                "crc": "c3edd7c0",
+                "method": 8,
+                "flags": 0,
+                "external_attr": 2175008768,
+                "mod_time": "2010-09-05T02:12:01Z",
+            },
+            {
+                "name": "gophercolor16x16.png",
+                "compressed_size": 785,
+                "uncompressed_size": 785,
+                "crc": "54d531fe",
+                "method": 0,
+                "flags": 0,
+                "external_attr": 2175008768,
+                "mod_time": "2010-09-05T07:52:58Z",
+            },
+        ],
+    },
+}
+
+
+def apply_override(relpath, entries):
+    """Apply an APPNOTE override to the entries for one archive."""
+    override = APPNOTE_OVERRIDES.get(relpath)
+    if override is None:
+        return
+    # Remove the Python-generated entries for this archive.
+    entries[:] = [e for e in entries if e["archive"] != relpath]
+    if "error" in override:
+        entries.append({
+            "archive": relpath,
+            "error": override["error"],
+            "appnote_section": override["section"],
+        })
+        return
+    for entry in override.get("entries", []):
+        entries.append({
+            "archive": relpath,
+            "entry": entry,
+            "appnote_section": override["section"],
+        })
+
+
 def main():
     entries = []
     
@@ -149,6 +243,7 @@ def main():
             if not fname.endswith((".zip", ".zsparse")) and not fname.endswith(".base64"):
                 continue
             process_archive(fpath, relpath, entries)
+            apply_override(relpath, entries)
     
     # Process Python archives
     for fname in sorted(os.listdir(PY_DIR)):

@@ -270,15 +270,45 @@ public final class ZipWriter {
         }
         let cdSize = UInt64(sink.count) - cdOffset
 
+        // ZIP64: when the central directory's size or offset doesn't fit 32
+        // bits, or the entry count doesn't fit 16 bits, write the ZIP64 end
+        // of central directory record and its locator (APPNOTE 4.4.23–4.4.25).
+        let needsZIP64 = cdSize > UInt32.max || cdOffset > UInt32.max
+            || centralEntries.count > UInt16.max
+        if needsZIP64 {
+            // The ZIP64 end of central directory record (56 bytes).
+            var z = ZipByteBuilder()
+            z.signature(0x06064b50)
+            z.u64(44) // size of the remaining record
+            z.u16(45) // version made by
+            z.u16(45) // version needed
+            z.u32(0) // disk number
+            z.u32(0) // disk with CD
+            z.u64(UInt64(centralEntries.count))
+            z.u64(UInt64(centralEntries.count))
+            z.u64(cdSize)
+            z.u64(cdOffset)
+            let eocd64Offset = UInt64(sink.count)
+            try sink.write(z.data)
+
+            // The ZIP64 end of central directory locator (20 bytes).
+            var l = ZipByteBuilder()
+            l.signature(0x07064b50)
+            l.u32(0) // disk with the ZIP64 EOCD
+            l.u64(eocd64Offset)
+            l.u32(1) // number of disks
+            try sink.write(l.data)
+        }
+
         // The end of central directory record.
         var e = ZipByteBuilder()
         e.signature(0x06054b50)
         e.u16(0) // disk number
         e.u16(0) // disk with CD
-        e.u16(UInt16(clamping: centralEntries.count))
-        e.u16(UInt16(clamping: centralEntries.count))
-        e.u32(UInt32(clamping: cdSize))
-        e.u32(UInt32(clamping: cdOffset))
+        e.u16(needsZIP64 ? UInt16.max : UInt16(clamping: centralEntries.count))
+        e.u16(needsZIP64 ? UInt16.max : UInt16(clamping: centralEntries.count))
+        e.u32(needsZIP64 ? UInt32.max : UInt32(clamping: cdSize))
+        e.u32(needsZIP64 ? UInt32.max : UInt32(clamping: cdOffset))
         e.u16(UInt16(comment.count))
         e.bytes(comment)
         try sink.write(e.data)
