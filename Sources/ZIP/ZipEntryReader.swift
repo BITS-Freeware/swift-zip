@@ -25,7 +25,12 @@ public struct ZipEntryReader {
 
     /// Read the entry's data, decompress it when needed, and check the CRC.
     public func readData() throws -> Data {
-        // 1. Find and parse the local header.
+        // 1. Find and parse the local header. The offset is checked against
+        //    the data size before any conversion, so a huge ZIP64 offset
+        //    cannot overflow Int.
+        guard entry.localHeaderOffset <= UInt64(data.count) else {
+            throw ZipError.truncated
+        }
         let localOffset = baseOffset + Int(entry.localHeaderOffset)
         guard localOffset >= 0, localOffset + 30 <= data.count else {
             throw ZipError.truncated
@@ -53,10 +58,21 @@ public struct ZipEntryReader {
         let useDescriptor = (flags & (1 << 3)) != 0
 
         // 3. The data starts after the local header's name and extra fields.
+        //    nameLength and extraLength come from the mutated local header,
+        //    so check the sum before converting.
+        guard nameLength >= 0, extraLength >= 0,
+              nameLength + extraLength <= data.count - localOffset - 30 else {
+            throw ZipError.truncated
+        }
         let dataStart = localOffset + 30 + nameLength + extraLength
         guard dataStart >= 0 else { throw ZipError.truncated }
 
-        // 4. Read the compressed data.
+        // 4. Read the compressed data. The compressed size comes from the
+        //    central directory and can be huge (ZIP64), so check it against
+        //    the data size before converting to Int.
+        guard entry.compressedSize <= UInt64(data.count - dataStart) else {
+            throw ZipError.truncated
+        }
         var compressedData: Data
         var descriptorOffset: Int?
 
