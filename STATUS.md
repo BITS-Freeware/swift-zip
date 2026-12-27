@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M6
-- **Last done:** M5 complete — benchmark (write 448.8, read 565.1 MiB/s), Python comparison, quick-mode test, and the scaling check (ratio 1.87 <= 2.2); docs/PERF.md records the numbers; 32 tests pass; CI green (2026-12-27).
-- **Next step:** M6 — documentation and 0.1.0: README API guide with examples verified against the real API by a test, CHANGELOG.md, and the v0.1.0 tag.
+- **Current milestone:** done
+- **Last done:** M6 complete — README API guide with verified examples, CHANGELOG.md, and the v0.1.0 tag on a CI-green commit; 37 tests pass; CI green (2026-12-27).
+- **Next step:** none; the roadmap is complete. List "Move to BITS-Freeware" under Needs the Maintainer.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -12,7 +12,7 @@
 
 ## Needs the Maintainer
 
-- Nothing yet.
+- Move to BITS-Freeware when ready.
 
 ## Log
 
@@ -32,3 +32,4 @@
 - 2026-12-27: M4 complete — limits, extraction helpers, overlap detection, hostile archives, 100,000-mutant fuzz (0 crashes; two overflow bugs fixed); 31 tests; CI green.
 - 2026-12-27: M5 benchmark — ZIPBench writes/reads 1 GiB of 10,000 mixed entries (write 448.8, read 565.1 MiB/s); Python zipfile compared; quick-mode benchmark test; docs/PERF.md; 32 tests; CI green.
 - 2026-12-27: M5 complete — scaling check (read ratio 1.87 <= 2.2) recorded in PERF.md; M5 done.
+- 2026-12-27: M6 complete — README API guide with verified examples, CHANGELOG.md, v0.1.0 tag on CI-green commit dab8804; 37 tests; all milestones done.
