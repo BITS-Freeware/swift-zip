@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M7 (Close the gaps, 0.2.0), added after a review of 0.1.0.
+- **Current milestone:** M8 (Meet the M7 gates, 0.2.1), added after a review of 0.2.0. Read ROADMAP M8 first.
 - **Last done:** M7 complete — source/sink protocols; true streaming; 5 GiB gate (peak 27 MiB); writer cross-checks from check.sh; hostile archives; expected-failures.txt empty with APPNOTE overrides; the three decisions; CHANGELOG 0.2.0; CI green (2026-12-27).
-- **Next step:** none; M7 complete and v0.2.0 tagged. The roadmap is complete.
+- **Next step:** M8 step 1, remove every path outside the repository.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -12,7 +12,7 @@
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (after M7 and `v0.2.0`).
+- Move to BITS-Freeware (after M8 and `v0.2.1`).
 
 ## Log
 
