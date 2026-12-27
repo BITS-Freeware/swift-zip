@@ -63,10 +63,32 @@ public final class ZipWriter {
         let localOffset = UInt64(output.count)
         localOffsets.append(localOffset)
 
+        // The extra fields: the extended timestamp (0x5455) and the Info-ZIP
+        // Unix field (0x7875). The ZIP64 field is added in finish() when a
+        // value doesn't fit.
+        var extra = Data()
+        // Extended timestamp: modification time only.
+        let unixTime = UInt32(clamping: Int(entry.lastMod.timeIntervalSince1970))
+        var tsPayload = Data([0x01]) // flags: modification time
+        tsPayload.append(littleEndian: unixTime)
+        extra.append(littleEndian: UInt16(0x5455))
+        extra.append(littleEndian: UInt16(tsPayload.count))
+        extra.append(tsPayload)
+        // Info-ZIP Unix: version 1, type flag 1, then UID, GID, mode.
+        // The mode comes from the external attributes' high 16 bits.
+        let unixMode = UInt32(entry.externalAttributes >> 16)
+        var unixPayload = Data([0x01, 0x01]) // version 1, type flag 1
+        unixPayload.append(littleEndian: UInt16(0)) // UID
+        unixPayload.append(littleEndian: UInt16(0)) // GID
+        unixPayload.append(littleEndian: unixMode)
+        extra.append(littleEndian: UInt16(0x7875))
+        extra.append(littleEndian: UInt16(unixPayload.count))
+        extra.append(unixPayload)
+
         // The local header. The sizes are zero here; the data descriptor
         // after the data carries them (flag bit 3).
         output.append(contentsOf: [0x50, 0x4b, 0x03, 0x04]) // sig
-        output.append(contentsOf: [0x14, 0x00]) // version needed
+        output.append(littleEndian: UInt16(0x002D)) // version needed (4.5 for ZIP64)
         let flags: UInt16 = 0x08 | 0x0800 // data descriptor + UTF-8 name
         output.append(littleEndian: flags)
         output.append(littleEndian: entry.method)
@@ -78,8 +100,9 @@ public final class ZipWriter {
         output.append(contentsOf: [0x00, 0x00, 0x00, 0x00]) // uncompressed (descriptor)
         let nameData = Data(entry.name.utf8)
         output.append(littleEndian: UInt16(nameData.count))
-        output.append(littleEndian: UInt16(0)) // extra length
+        output.append(littleEndian: UInt16(extra.count))
         output.append(nameData)
+        output.append(extra)
 
         // Remember the entry for the central directory.
         centralEntries.append(CentralEntry(
@@ -90,7 +113,8 @@ public final class ZipWriter {
             dosDate: dosDate,
             externalAttributes: entry.externalAttributes,
             internalAttributes: entry.internalAttributes,
-            localOffset: localOffset
+            localOffset: localOffset,
+            extra: extra
         ))
     }
 
@@ -128,27 +152,53 @@ public final class ZipWriter {
         self.comment = comment
         let cdOffset = UInt64(output.count)
 
-        // The central directory.
+        // The central directory. Each entry carries its extra fields; a
+        // ZIP64 extra field is added when a value doesn't fit 32 bits.
         for entry in centralEntries {
+            var extra = entry.extra
+            let compressedSize = entry.compressedSize ?? 0
+            let uncompressedSize = entry.uncompressedSize ?? 0
+            let localOffset = entry.localOffset
+            let needsZIP64 = compressedSize > UInt32.max
+                || uncompressedSize > UInt32.max
+                || localOffset > UInt32.max
+            if needsZIP64 {
+                // ZIP64: uncompressed, compressed, then local offset, each
+                // present only when the 32-bit value is the max.
+                var zip64 = Data()
+                if uncompressedSize > UInt32.max {
+                    zip64.append(littleEndian: uncompressedSize)
+                }
+                if compressedSize > UInt32.max {
+                    zip64.append(littleEndian: compressedSize)
+                }
+                if localOffset > UInt32.max {
+                    zip64.append(littleEndian: localOffset)
+                }
+                extra.append(littleEndian: UInt16(0x0001))
+                extra.append(littleEndian: UInt16(zip64.count))
+                extra.append(zip64)
+            }
             output.append(contentsOf: [0x50, 0x4b, 0x01, 0x02]) // sig
             output.append(littleEndian: UInt16(0x031E)) // version made by (Unix, 3.0)
-            output.append(littleEndian: UInt16(0x0014)) // version needed
+            output.append(littleEndian: UInt16(0x002D)) // version needed (4.5 for ZIP64)
             output.append(littleEndian: entry.flags)
             output.append(littleEndian: entry.method)
             output.append(littleEndian: entry.dosTime)
             output.append(littleEndian: entry.dosDate)
             output.append(littleEndian: entry.crc32 ?? 0)
-            output.append(littleEndian: UInt32(clamping: entry.compressedSize ?? 0))
-            output.append(littleEndian: UInt32(clamping: entry.uncompressedSize ?? 0))
+            output.append(littleEndian: UInt32(clamping: compressedSize))
+            output.append(littleEndian: UInt32(clamping: uncompressedSize))
             let nameData = Data(entry.name.utf8)
             output.append(littleEndian: UInt16(nameData.count))
-            output.append(littleEndian: UInt16(0)) // extra length
+            output.append(littleEndian: UInt16(extra.count))
             output.append(littleEndian: UInt16(0)) // comment length
             output.append(littleEndian: UInt16(0)) // disk number
             output.append(littleEndian: entry.internalAttributes)
             output.append(littleEndian: entry.externalAttributes)
-            output.append(littleEndian: UInt32(clamping: entry.localOffset))
+            output.append(littleEndian: UInt32(clamping: localOffset))
             output.append(nameData)
+            output.append(extra)
         }
         let cdSize = UInt64(output.count) - cdOffset
 
@@ -177,6 +227,7 @@ public final class ZipWriter {
         var externalAttributes: UInt32
         var internalAttributes: UInt16
         var localOffset: UInt64
+        var extra: Data
         var crc32: UInt32?
         var compressedSize: UInt64?
         var uncompressedSize: UInt64?
