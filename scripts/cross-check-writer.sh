@@ -6,12 +6,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# The scratch folder: the external drive when mounted, the system temp dir
-# otherwise (CI).
-SCRATCH="/Volumes/BITS-m02-e01/hermes/geist9/scratch"
-if [ ! -d "$SCRATCH" ]; then
-    SCRATCH="$(mktemp -d)"
-fi
+# The scratch folder: made by mktemp -d, under the system temp directory, or
+# under .build/ — never outside the repository or a fixed external path.
+SCRATCH="$(mktemp -d)"
 OUT="$SCRATCH/crosscheck-check"
 rm -rf "$OUT"
 mkdir -p "$OUT"

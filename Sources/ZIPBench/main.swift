@@ -145,7 +145,7 @@ struct ZIPBench {
             return Date().timeIntervalSince(start)
         }
 
-        let scratch = "/Volumes/BITS-m02-e01/hermes/geist9/scratch"
+        let scratch = FileManager.default.temporaryDirectory.path
         let smallPath = scratch + "/bench-scale-small.zip"
         let largePath = scratch + "/bench-scale-large.zip"
         let small = try buildArchive(size: smallSize, perEntry: perEntrySmall, path: smallPath)
