@@ -383,6 +383,7 @@ public enum ZipError: Error, CustomStringConvertible {
     case crcMismatch
     case unsupportedMethod(UInt16)
     case limitExceeded(String)
+    case overlap(String, String)
     case tooManyEntries
 
     public var description: String {
@@ -401,6 +402,7 @@ public enum ZipError: Error, CustomStringConvertible {
         case .crcMismatch: return "CRC does not match"
         case .unsupportedMethod(let m): return "unsupported compression method \(m)"
         case .limitExceeded(let what): return "limit exceeded: \(what)"
+        case .overlap(let a, let b): return "overlapping entries: \(a) and \(b)"
         case .tooManyEntries: return "too many entries"
         }
     }
