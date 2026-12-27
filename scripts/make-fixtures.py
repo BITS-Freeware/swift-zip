@@ -67,11 +67,17 @@ def process_archive_bytes(data, relpath, entries):
         for info in zf.infolist():
             data_error = None
             sha256 = None
-            try:
-                content = zf.read(info.filename)
-                sha256 = hashlib.sha256(content).hexdigest()
-            except Exception as e:
-                data_error = str(e)
+            # Skip the data hash for entries over 100 MiB: reading a 4 GiB
+            # entry into memory is slow and the harness skips its data check
+            # anyway. The listing fields below are still recorded.
+            if info.file_size <= 100_000_000:
+                try:
+                    content = zf.read(info.filename)
+                    sha256 = hashlib.sha256(content).hexdigest()
+                except Exception as e:
+                    data_error = str(e)
+            else:
+                data_error = "skipped: entry over 100 MiB"
 
             dos_time = info.date_time
             mod_time = None
