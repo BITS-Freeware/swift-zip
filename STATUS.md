@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M5
-- **Last done:** M5 benchmark — 1 GiB / 10,000-entry write and read in release mode (write 448.8 MiB/s, read 565.1 MiB/s), Python zipfile comparison, quick-mode benchmark test; docs/PERF.md records the numbers; 32 tests pass; CI green (2026-12-27).
-- **Next step:** M5 remaining — the scaling check (reading's time grows no more than 2.2x when the archive's size doubles); then M6.
+- **Current milestone:** M6
+- **Last done:** M5 complete — benchmark (write 448.8, read 565.1 MiB/s), Python comparison, quick-mode test, and the scaling check (ratio 1.87 <= 2.2); docs/PERF.md records the numbers; 32 tests pass; CI green (2026-12-27).
+- **Next step:** M6 — documentation and 0.1.0: README API guide with examples verified against the real API by a test, CHANGELOG.md, and the v0.1.0 tag.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -31,3 +31,4 @@
 - 2026-12-27: M3 complete — extended timestamp (0x5455) and Info-ZIP Unix (0x7875) extra fields on write; ZIP64 per field when values exceed 32 bits; 10 tests pass; CI green.
 - 2026-12-27: M4 complete — limits, extraction helpers, overlap detection, hostile archives, 100,000-mutant fuzz (0 crashes; two overflow bugs fixed); 31 tests; CI green.
 - 2026-12-27: M5 benchmark — ZIPBench writes/reads 1 GiB of 10,000 mixed entries (write 448.8, read 565.1 MiB/s); Python zipfile compared; quick-mode benchmark test; docs/PERF.md; 32 tests; CI green.
+- 2026-12-27: M5 complete — scaling check (read ratio 1.87 <= 2.2) recorded in PERF.md; M5 done.
