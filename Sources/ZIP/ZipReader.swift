@@ -121,7 +121,11 @@ public struct ZipReader {
             _ = versionMadeBy
         }
 
-        guard cdOffset + cdSize <= UInt64(data.count) else { throw ZipError.truncated }
+        // Check the central directory bounds without overflowing: cdOffset
+        // and cdSize come from the archive and can be huge (ZIP64).
+        guard cdOffset <= UInt64(data.count), cdSize <= UInt64(data.count) - cdOffset else {
+            throw ZipError.truncated
+        }
         // Archives can carry a prefix before the first local header (Go's
         // test-prefix.zip). The central directory's offsets are relative to
         // the start of the ZIP data, not the start of the file, so compute

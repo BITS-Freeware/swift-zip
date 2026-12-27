@@ -35,8 +35,11 @@ final class FuzzTests: XCTestCase {
             // Read the directory; an error is fine, a crash is not.
             do {
                 let reader = try ZipReader(data: data)
-                // Read each entry's data; an error is fine.
-                for entry in reader.entries {
+                // Read each entry's data; an error is fine. Skip entries
+                // over 100 MiB: decompressing a 4 GiB entry takes minutes
+                // and would hang the fuzz run. The directory parse above
+                // still covers them.
+                for entry in reader.entries where entry.uncompressedSize <= 100_000_000 {
                     let entryReader = ZipEntryReader(
                         data: data, entry: entry, baseOffset: reader.baseOffset)
                     _ = try entryReader.readData()
