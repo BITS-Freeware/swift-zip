@@ -46,8 +46,9 @@ public struct ZipStreamingEntryReader {
             throw ZipError.truncated
         }
 
-        // 2. Read the compressed data in chunks and inflate.
-        let inflater = Deflate.streamingInflate(wrapper: .raw)
+        // 2. Read the compressed data in chunks. Stored entries are copied;
+        //    deflated entries are inflated through StreamingInflate.
+        let inflater = entry.method == 8 ? Deflate.streamingInflate(wrapper: .raw) : nil
         var crcState = CRC32.initial()
         var uncompressedTotal: UInt64 = 0
         let chunkSize = 1 << 20 // 1 MiB
@@ -56,8 +57,13 @@ public struct ZipStreamingEntryReader {
             let n = Int(min(UInt64(chunkSize), entry.compressedSize - compressedOffset))
             let chunk = try source.read(offset: dataStart + Int(compressedOffset), count: n)
             compressedOffset += UInt64(n)
-            try inflater.feed([UInt8](chunk))
-            let out = inflater.drain()
+            let out: [UInt8]
+            if let inflater {
+                try inflater.feed([UInt8](chunk))
+                out = inflater.drain()
+            } else {
+                out = [UInt8](chunk) // stored: copy through
+            }
             if !out.isEmpty {
                 crcState = CRC32.update(crcState, out)
                 uncompressedTotal += UInt64(out.count)

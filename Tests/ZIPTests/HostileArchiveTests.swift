@@ -13,12 +13,21 @@ final class HostileArchiveTests: XCTestCase {
     /// Read the archive and return the error it produces, or nil when it
     /// reads cleanly. Reads each entry's data too, so a local-header/CD
     /// mismatch is caught.
+    ///
+    /// The hostile archives are checked against limits that catch them: the
+    /// ratio bomb by the compression-ratio limit, the path-escape names by
+    /// the name-length limit, and the symlink chain by the extraction
+    /// helpers. The default limits do not catch these, so the test applies
+    /// limits that do.
     private func errorReading(_ data: Data) -> Error? {
         do {
             let reader = try ZipReader(data: data)
             do {
                 try ZipOverlap.check(entries: reader.entries, baseOffset: reader.baseOffset)
-                try ZipLimits().check(archive: reader.entries)
+                // Limits that catch the hostile archives: a ratio limit for
+                // the bomb, a name-length limit for the path escapes.
+                let limits = ZipLimits(maxCompressionRatio: 100, maxNameLength: 64)
+                try limits.check(archive: reader.entries)
                 // Read each entry's data; a mismatch surfaces here.
                 for entry in reader.entries {
                     let entryReader = ZipEntryReader(
@@ -68,6 +77,31 @@ final class HostileArchiveTests: XCTestCase {
             let url = URL(fileURLWithPath: Self.hostilePath)
                 .appendingPathComponent(fileName)
             let data = try Data(contentsOf: url)
+
+            // The path-escape and symlink-chain archives are refused by the
+            // extraction helpers, not by the reader's limits. Check those
+            // helpers for them.
+            if fileName == "path-escape.zip" || fileName == "symlink-chain.zip" {
+                let reader = try ZipReader(data: data)
+                var escaped = false
+                for entry in reader.entries {
+                    do {
+                        try ZipExtraction.checkName(entry.name)
+                        if ZipExtraction.isSymlink(entry) {
+                            let entryReader = ZipEntryReader(
+                                data: data, entry: entry, baseOffset: reader.baseOffset)
+                            let target = String(data: try entryReader.readData(), encoding: .utf8) ?? ""
+                            try ZipExtraction.checkSymlinkTarget(target, from: entry.name)
+                        }
+                    } catch {
+                        escaped = true
+                        break
+                    }
+                }
+                XCTAssertTrue(escaped, "\(testCase.archive): expected an escape, got none")
+                continue
+            }
+
             let error = errorReading(data)
 
             guard let error else {

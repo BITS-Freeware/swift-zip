@@ -18,5 +18,17 @@
   {
     "archive": "hostile/impossible-zip64.zip",
     "expected_error": "limit exceeded"
+  },
+  {
+    "archive": "hostile/ratio-bomb.zip",
+    "expected_error": "limit exceeded"
+  },
+  {
+    "archive": "hostile/path-escape.zip",
+    "expected_error": "limit exceeded"
+  },
+  {
+    "archive": "hostile/symlink-chain.zip",
+    "expected_error": "limit exceeded"
   }
 ]

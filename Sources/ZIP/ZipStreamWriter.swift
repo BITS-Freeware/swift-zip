@@ -87,14 +87,20 @@ public final class ZipStreamWriter {
         guard var current else {
             throw ZipError.localHeaderMismatch // no entry is open
         }
-        try current.compressor.feed([UInt8](chunk))
         current.crcState = CRC32.update(current.crcState, [UInt8](chunk))
         current.uncompressedSize += UInt64(chunk.count)
-        // Drain the compressed bytes to the sink.
-        let out = current.compressor.drain()
-        if !out.isEmpty {
-            try sink.write(Data(out))
-            current.compressedSize += UInt64(out.count)
+        if current.method == 8 {
+            // Deflated: feed the compressor and drain.
+            try current.compressor.feed([UInt8](chunk))
+            let out = current.compressor.drain()
+            if !out.isEmpty {
+                try sink.write(Data(out))
+                current.compressedSize += UInt64(out.count)
+            }
+        } else {
+            // Stored: write the chunk through unchanged.
+            try sink.write(chunk)
+            current.compressedSize += UInt64(chunk.count)
         }
         self.current = current
     }
@@ -105,11 +111,13 @@ public final class ZipStreamWriter {
         guard var current else {
             throw ZipError.localHeaderMismatch // no entry is open
         }
-        try current.compressor.finish()
-        let out = current.compressor.drain()
-        if !out.isEmpty {
-            try sink.write(Data(out))
-            current.compressedSize += UInt64(out.count)
+        if current.method == 8 {
+            try current.compressor.finish()
+            let out = current.compressor.drain()
+            if !out.isEmpty {
+                try sink.write(Data(out))
+                current.compressedSize += UInt64(out.count)
+            }
         }
         let crc = CRC32.finalize(current.crcState)
 
@@ -188,14 +196,44 @@ public final class ZipStreamWriter {
         }
         let cdSize = UInt64(sink.count) - cdOffset
 
+        // ZIP64: when the central directory's size or offset doesn't fit 32
+        // bits, or the entry count doesn't fit 16 bits, write the ZIP64 end
+        // of central directory record and its locator (APPNOTE 4.4.23–4.4.25).
+        let needsZIP64 = cdSize > UInt32.max || cdOffset > UInt32.max
+            || centralEntries.count > UInt16.max
+        if needsZIP64 {
+            // The ZIP64 end of central directory record (56 bytes).
+            var z = ZipByteBuilder()
+            z.signature(0x06064b50)
+            z.u64(44) // size of the remaining record
+            z.u16(45) // version made by
+            z.u16(45) // version needed
+            z.u32(0) // disk number
+            z.u32(0) // disk with CD
+            z.u64(UInt64(centralEntries.count))
+            z.u64(UInt64(centralEntries.count))
+            z.u64(cdSize)
+            z.u64(cdOffset)
+            let eocd64Offset = UInt64(sink.count)
+            try sink.write(z.data)
+
+            // The ZIP64 end of central directory locator (20 bytes).
+            var l = ZipByteBuilder()
+            l.signature(0x07064b50)
+            l.u32(0) // disk with the ZIP64 EOCD
+            l.u64(eocd64Offset)
+            l.u32(1) // number of disks
+            try sink.write(l.data)
+        }
+
         var e = ZipByteBuilder()
         e.signature(0x06054b50)
         e.u16(0)
         e.u16(0)
-        e.u16(UInt16(clamping: centralEntries.count))
-        e.u16(UInt16(clamping: centralEntries.count))
-        e.u32(UInt32(clamping: cdSize))
-        e.u32(UInt32(clamping: cdOffset))
+        e.u16(needsZIP64 ? UInt16.max : UInt16(clamping: centralEntries.count))
+        e.u16(needsZIP64 ? UInt16.max : UInt16(clamping: centralEntries.count))
+        e.u32(needsZIP64 ? UInt32.max : UInt32(clamping: cdSize))
+        e.u32(needsZIP64 ? UInt32.max : UInt32(clamping: cdOffset))
         e.u16(UInt16(comment.count))
         e.bytes(comment)
         try sink.write(e.data)

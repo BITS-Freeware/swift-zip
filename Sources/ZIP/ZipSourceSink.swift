@@ -52,15 +52,26 @@ public final class ZipFileSource: ZipSource {
             throw ZipError.truncated
         }
         try handle.seek(toOffset: UInt64(offset))
-        let data = handle.readData(ofLength: count)
-        guard data.count == count else { throw ZipError.truncated }
+        // Foundation's FileHandle.readData leaks its result unless the read
+        // runs inside an autorelease pool; without the pool, a long read loop
+        // grows the resident set by the whole archive. The pool drains each
+        // chunk, so the peak stays at one chunk.
+        let data: Data = try autoreleasepool {
+            let d = handle.readData(ofLength: count)
+            guard d.count == count else { throw ZipError.truncated }
+            return d
+        }
         return data
     }
 }
 
 /// A sink the writer streams to. A seekable sink may patch the local header
 /// after the data; a non-seekable one uses data descriptors.
-public protocol ZipSink {
+///
+/// The protocol is class-bound so the writer's mutations are visible to the
+/// caller: a value-type sink would be copied into the writer and its writes
+/// would be lost.
+public protocol ZipSink: AnyObject {
     /// Whether the sink can seek backwards to patch earlier bytes.
     var isSeekable: Bool { get }
 
@@ -68,14 +79,14 @@ public protocol ZipSink {
     var count: Int { get }
 
     /// Append bytes to the end.
-    mutating func write(_ data: Data) throws
+    func write(_ data: Data) throws
 
     /// Overwrite `count` bytes at `offset`. Only valid when `isSeekable`.
-    mutating func patch(offset: Int, _ data: Data) throws
+    func patch(offset: Int, _ data: Data) throws
 }
 
 /// A sink that accumulates into `Data`.
-public struct ZipDataSink: ZipSink {
+public final class ZipDataSink: ZipSink {
     private var buffer = Data()
 
     public init() {}
@@ -86,11 +97,11 @@ public struct ZipDataSink: ZipSink {
     public var isSeekable: Bool { true }
     public var count: Int { buffer.count }
 
-    public mutating func write(_ bytes: Data) throws {
+    public func write(_ bytes: Data) throws {
         buffer.append(bytes)
     }
 
-    public mutating func patch(offset: Int, _ bytes: Data) throws {
+    public func patch(offset: Int, _ bytes: Data) throws {
         guard offset >= 0, offset + bytes.count <= buffer.count else {
             throw ZipError.truncated
         }

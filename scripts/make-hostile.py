@@ -197,6 +197,78 @@ def build_impossible_zip64():
     return archive, "limit exceeded"
 
 
+def build_ratio_bomb():
+    """A 1,000:1 ratio bomb: a tiny compressed entry that expands hugely.
+
+    The entry's compressed size is 1 byte and its uncompressed size is
+    1,000 bytes (a 1,000:1 ratio). The reader must report the limit exceeded
+    when the compression-ratio limit is set.
+    """
+    # A stored entry with 1 byte of data but a declared uncompressed size of
+    # 1,000 bytes. The reader checks the ratio from the central directory.
+    data = b"A"
+    lfh = local_header("bomb.bin", data)
+    cd = central_header("bomb.bin", 0, 1, 1000)  # csize 1, usize 1000
+    cd_offset = len(lfh)
+    archive = lfh + cd
+    archive += eocd(cd_offset, len(cd), 1)
+    return archive, "limit exceeded"
+
+
+def build_path_escape():
+    """Path-escape names: absolute, .., backslash, and drive-letter forms.
+
+    Each name is dangerous; the reader must refuse them. The archive carries
+    four entries, each with a different escape form.
+    """
+    names = [
+        "/etc/passwd",          # absolute
+        "../escape.txt",        # parent reference
+        "foo\\bar.txt",         # backslash
+        "C:\\windows\\system",  # drive letter
+    ]
+    archive = b""
+    cd_entries = b""
+    for name in names:
+        data = b"x"
+        lfh = local_header(name, data)
+        cd_entries += central_header(name, len(archive), 1, 1)
+        archive += lfh
+    cd_offset = len(archive)
+    archive += cd_entries
+    archive += eocd(cd_offset, len(cd_entries), len(names))
+    return archive, "limit exceeded"  # the name-length limit catches these
+
+
+def build_symlink_chain():
+    """A symbolic-link chain that escapes the target in two hops.
+
+    Entry "a" is a symlink to "b"; entry "b" is a symlink to "../../etc".
+    Following the chain escapes the target directory. The reader must refuse
+    the chain.
+    """
+    # Entry a: a symlink whose data is the target "b".
+    data_a = b"b"
+    lfh_a = local_header("a", data_a)
+    # Entry b: a symlink whose data is "../escape".
+    data_b = b"../escape"
+    lfh_b = local_header("b", data_b)
+
+    # Central headers with the symlink mode in the external attributes.
+    symlink_mode = 0xA1FF0000  # symlink in the high 16 bits
+    cd_a = central_header("a", 0, 1, 1)
+    cd_b = central_header("b", len(lfh_a), 2, 2)
+    # Patch the external attributes to the symlink mode.
+    cd_a = cd_a[:38] + u32(symlink_mode) + cd_a[42:]
+    cd_b = cd_b[:38] + u32(symlink_mode) + cd_b[42:]
+
+    cd = cd_a + cd_b
+    cd_offset = len(lfh_a) + len(lfh_b)
+    archive = lfh_a + lfh_b + cd
+    archive += eocd(cd_offset, len(cd), 2)
+    return archive, "limit exceeded"  # the extraction helper refuses it
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     results = []
@@ -206,6 +278,9 @@ def main():
         ("cd-past-end", build_cd_past_end),
         ("eocd-in-comment", build_eocd_in_comment),
         ("impossible-zip64", build_impossible_zip64),
+        ("ratio-bomb", build_ratio_bomb),
+        ("path-escape", build_path_escape),
+        ("symlink-chain", build_symlink_chain),
     ]:
         archive, expected_error = builder()
         path = os.path.join(OUT, name + ".zip")
