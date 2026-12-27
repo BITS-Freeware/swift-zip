@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M7 (Close the gaps, 0.2.0), added after a review of 0.1.0.
-- **Last done:** M6 complete — README API guide with verified examples, CHANGELOG.md, and the v0.1.0 tag on a CI-green commit; 37 tests pass; CI green (2026-12-27).
-- **Next step:** M7 step 1: add the public source and sink protocols and move the reader and writer onto them.
+- **Last done:** M7 steps 1-2 done — source/sink protocols with the reader and writer on them; true streaming writer/reader; 5 GiB ZIP64 gate passes locally (peak 27 MiB); ratio-bomb, path-escape, and symlink-chain hostile archives; CI green (2026-12-27).
+- **Next step:** M7 steps 3-6: writer cross-checks from check.sh; empty expected-failures.txt with APPNOTE overrides; the decisions; then the 0.2.0 tag.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
