@@ -61,10 +61,14 @@ final class FiveGiBTests: XCTestCase {
         let entrySize: UInt64 = (5 << 30) + 42
         let chunkSize = 1 << 20 // 1 MiB
 
-        // The archive is written to a file on the scratch drive, never held
-        // in memory. The scratch drive is required by the repository rules.
+        // The archive is written to a file, never held in memory. The file
+        // goes to the scratch drive when it is mounted (the development
+        // machine) and to the system temporary directory otherwise (CI).
         let scratch = "/Volumes/BITS-m02-e01/hermes/geist9/scratch"
-        let archivePath = scratch + "/fivegib-test.zip"
+        let directory = FileManager.default.fileExists(atPath: scratch)
+            ? scratch
+            : NSTemporaryDirectory()
+        let archivePath = directory + "fivegib-test.zip"
         let sink = try CheckingSink(path: archivePath)
         let writer = ZipStreamWriter(sink: sink)
         try writer.startEntry(ZipWriteEntry(

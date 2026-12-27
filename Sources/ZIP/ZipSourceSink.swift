@@ -52,16 +52,23 @@ public final class ZipFileSource: ZipSource {
             throw ZipError.truncated
         }
         try handle.seek(toOffset: UInt64(offset))
-        // Foundation's FileHandle.readData leaks its result unless the read
-        // runs inside an autorelease pool; without the pool, a long read loop
-        // grows the resident set by the whole archive. The pool drains each
-        // chunk, so the peak stays at one chunk.
+        // Foundation's FileHandle.readData leaks its result on Darwin unless
+        // the read runs inside an autorelease pool; without the pool, a long
+        // read loop grows the resident set by the whole archive. The pool
+        // drains each chunk, so the peak stays at one chunk. On Linux the
+        // leak does not occur, so the pool is Darwin-only.
+        #if canImport(Darwin)
         let data: Data = try autoreleasepool {
             let d = handle.readData(ofLength: count)
             guard d.count == count else { throw ZipError.truncated }
             return d
         }
         return data
+        #else
+        let data = handle.readData(ofLength: count)
+        guard data.count == count else { throw ZipError.truncated }
+        return data
+        #endif
     }
 }
 
