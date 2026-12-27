@@ -382,6 +382,7 @@ public enum ZipError: Error, CustomStringConvertible {
     case sizeMismatch
     case crcMismatch
     case unsupportedMethod(UInt16)
+    case limitExceeded(String)
     case tooManyEntries
 
     public var description: String {
@@ -399,6 +400,7 @@ public enum ZipError: Error, CustomStringConvertible {
         case .sizeMismatch: return "decompressed size does not match the central directory"
         case .crcMismatch: return "CRC does not match"
         case .unsupportedMethod(let m): return "unsupported compression method \(m)"
+        case .limitExceeded(let what): return "limit exceeded: \(what)"
         case .tooManyEntries: return "too many entries"
         }
     }
