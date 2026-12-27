@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M3
-- **Last done:** M3 writer complete — stored, deflated, data descriptors, deterministic mode, ZIP64 per field, extended timestamp and Info-ZIP Unix extra fields; 10 tests pass; CI green (2026-12-27).
-- **Next step:** M4 — safety: limits on entry count, sizes, compression ratio, name length, extra-field size; extraction helpers that refuse absolute paths, .., backslash tricks, and symlinks; overlap detection; hostile archives; the 100,000-archive fuzz.
+- **Current milestone:** M5
+- **Last done:** M4 complete — limits, extraction helpers, overlap detection, hostile archives, and the 100,000-mutant fuzz (0 crashes, 0 hangs; two overflow bugs found and fixed); 31 tests pass; CI green (2026-12-27).
+- **Next step:** M5 — performance: a benchmark that writes and reads a 1 GiB archive of 10,000 mixed entries, records release-mode throughput in docs/PERF.md.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -29,3 +29,4 @@
 - 2026-12-26: M2 streaming reader — ZipStreamReader for archives with no central directory; reads the pipe-made streamed-descriptors.zip with ZIP64 sizes; M2 complete.
 - 2026-12-27: M3 writer — ZipWriter with stored, deflated, data descriptors, deterministic mode; 4 round-trip tests; fixture script skips >100 MiB hashes (CI 12min → 3min).
 - 2026-12-27: M3 complete — extended timestamp (0x5455) and Info-ZIP Unix (0x7875) extra fields on write; ZIP64 per field when values exceed 32 bits; 10 tests pass; CI green.
+- 2026-12-27: M4 complete — limits, extraction helpers, overlap detection, hostile archives, 100,000-mutant fuzz (0 crashes; two overflow bugs fixed); 31 tests; CI green.
