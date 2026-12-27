@@ -6,6 +6,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Changed
+
+- The 5 GiB gate is now a release-mode tool (`FiveGiBGate`) that `check.sh`
+  runs on CI on both platforms with no skip. It writes a ZIP64 archive of more
+  than 5 GiB of generated data to a sink that parses each record as it arrives
+  and keeps only the central directory's bytes, reads the archive back from a
+  source that regenerates the bytes on demand, checks every byte and the
+  CRC-32, and measures the peak memory with `getrusage` (bytes on macOS, KiB on
+  Linux), failing at 64 MiB over the baseline. Nothing is written to disk.
+- The writer cross-check now compares Python's `zipfile` listing with the
+  library's own, field by field (name, sizes, CRC-32, method, directory, and
+  symlink), and a negative test proves the comparison fails on a deliberately
+  wrong listing.
+
+### Fixed
+
+- Every path outside the repository is gone: scratch files go under
+  `mktemp -d` or the system temporary directory.
+- The reader reads the real entry count from the ZIP64 end-of-central-directory
+  record, so archives with more than 65,535 entries list every entry.
+- `CRC32` is public, so the release-mode tools can use it.
+
 ## [0.2.0] - 2026-12-27
 
 ### Changed
