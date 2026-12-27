@@ -55,8 +55,8 @@ public struct ZipEntry: Sendable {
 
 /// Reads the central directory of a ZIP archive (APPNOTE 4.3 and 4.4).
 ///
-/// The reader works over `Data` for now; a random-access source comes with
-/// the streaming reader in M2.
+/// The reader reads through a `ZipSource` (a random-access source), so it
+/// never loads the whole archive; the `Data` entry point is a thin wrapper.
 public struct ZipReader {
     /// The archive's comment, from the end-of-central-directory record.
     public let comment: Data
@@ -64,12 +64,19 @@ public struct ZipReader {
     /// All entries, in central-directory order.
     public let entries: [ZipEntry]
 
-    /// Read the whole directory. Throws `ZipError` on any malformed input.
-    public init(data: Data) throws {
-        let parsed = try ZipReader.parse(data: data)
+    /// Read the whole directory from a source. Throws `ZipError` on any
+    /// malformed input.
+    public init(source: ZipSource) throws {
+        let parsed = try ZipReader.parse(source: source)
         self.comment = parsed.comment
         self.entries = parsed.entries
         self.baseOffset = parsed.baseOffset
+    }
+
+    /// Read the whole directory from `Data`. A thin wrapper over
+    /// `init(source:)`.
+    public init(data: Data) throws {
+        try self.init(source: ZipDataSource(data))
     }
 
     /// The archive's base offset: where the ZIP data starts. It is zero for
@@ -77,19 +84,19 @@ public struct ZipReader {
     /// before the first local header. Entry offsets are relative to it.
     public let baseOffset: Int
 
-    private static func parse(data: Data) throws -> (comment: Data, entries: [ZipEntry], baseOffset: Int) {
+    private static func parse(source: ZipSource) throws -> (comment: Data, entries: [ZipEntry], baseOffset: Int) {
         // 1. Find the end-of-central-directory record (APPNOTE 4.4.2),
         //    searching back past a comment of up to 65,535 bytes.
-        let eocdOffset = try findEOCD(data)
-        guard eocdOffset + 22 <= data.count else { throw ZipError.truncated }
+        let eocdOffset = try findEOCD(source)
+        guard eocdOffset + 22 <= source.count else { throw ZipError.truncated }
 
-        let diskNumber = try u16(data, eocdOffset + 4)
-        let cdDisk = try u16(data, eocdOffset + 6)
-        let cdEntriesOnDisk = try u16(data, eocdOffset + 8)
-        let cdEntriesTotal = try u16(data, eocdOffset + 10)
-        var cdSize = UInt64(try u32(data, eocdOffset + 12))
-        var cdOffset = UInt64(try u32(data, eocdOffset + 16))
-        let commentLength = try u16(data, eocdOffset + 20)
+        let diskNumber = try u16(source, eocdOffset + 4)
+        let cdDisk = try u16(source, eocdOffset + 6)
+        let cdEntriesOnDisk = try u16(source, eocdOffset + 8)
+        let cdEntriesTotal = try u16(source, eocdOffset + 10)
+        var cdSize = UInt64(try u32(source, eocdOffset + 12))
+        var cdOffset = UInt64(try u32(source, eocdOffset + 16))
+        let commentLength = try u16(source, eocdOffset + 20)
 
         guard diskNumber == 0 && cdDisk == 0 else {
             throw ZipError.multiDiskUnsupported
@@ -104,26 +111,26 @@ public struct ZipReader {
             zip64 = true
             let locatorOffset = eocdOffset - 20
             guard locatorOffset >= 0 else { throw ZipError.truncated }
-            let locatorSig = try u32(data, locatorOffset)
+            let locatorSig = try u32(source, locatorOffset)
             guard locatorSig == 0x07064b50 else { throw ZipError.badZIP64Locator }
-            let eocd64Offset = try u64(data, locatorOffset + 8)
-            guard eocd64Offset + 56 <= UInt64(data.count) else { throw ZipError.truncated }
-            let eocd64Sig = try u32(data, Int(eocd64Offset))
+            let eocd64Offset = try u64(source, locatorOffset + 8)
+            guard eocd64Offset + 56 <= UInt64(source.count) else { throw ZipError.truncated }
+            let eocd64Sig = try u32(source, Int(eocd64Offset))
             guard eocd64Sig == 0x06064b50 else { throw ZipError.badZIP64EOCD }
-            let eocd64Size = UInt64(try u64(data, Int(eocd64Offset) + 4))
-            guard eocd64Size + 56 <= data.count else { throw ZipError.truncated }
-            let versionMadeBy = try u16(data, Int(eocd64Offset) + 12)
-            let versionNeeded = try u16(data, Int(eocd64Offset) + 14)
+            let eocd64Size = UInt64(try u64(source, Int(eocd64Offset) + 4))
+            guard eocd64Size + 56 <= source.count else { throw ZipError.truncated }
+            let versionMadeBy = try u16(source, Int(eocd64Offset) + 12)
+            let versionNeeded = try u16(source, Int(eocd64Offset) + 14)
             guard versionNeeded >= 45 else { throw ZipError.badZIP64EOCD }
-            cdSize = UInt64(try u64(data, Int(eocd64Offset) + 40))
-            cdOffset = UInt64(try u64(data, Int(eocd64Offset) + 48))
+            cdSize = UInt64(try u64(source, Int(eocd64Offset) + 40))
+            cdOffset = UInt64(try u64(source, Int(eocd64Offset) + 48))
             eocd64OffsetUsed = Int(eocd64Offset)
             _ = versionMadeBy
         }
 
         // Check the central directory bounds without overflowing: cdOffset
         // and cdSize come from the archive and can be huge (ZIP64).
-        guard cdOffset <= UInt64(data.count), cdSize <= UInt64(data.count) - cdOffset else {
+        guard cdOffset <= UInt64(source.count), cdSize <= UInt64(source.count) - cdOffset else {
             throw ZipError.truncated
         }
         // Archives can carry a prefix before the first local header (Go's
@@ -139,8 +146,8 @@ public struct ZipReader {
         // (Go's reader does the same, for files like test-baddirsz.zip).
         if baseOffset > 0 {
             let rawStart = Int(cdOffset)
-            if rawStart + 4 <= data.count,
-               try u32(data, rawStart) == 0x02014b50 {
+            if rawStart + 4 <= source.count,
+               try u32(source, rawStart) == 0x02014b50 {
                 baseOffset = 0
             }
         }
@@ -148,11 +155,10 @@ public struct ZipReader {
 
         // 3. The comment follows the EOCD record.
         let commentStart = eocdOffset + 22
-        guard commentStart + Int(commentLength) <= data.count else {
+        guard commentStart + Int(commentLength) <= source.count else {
             throw ZipError.truncated
         }
-        let comment = Data(data[data.index(data.startIndex, offsetBy: commentStart)...]
-            .prefix(Int(commentLength)))
+        let comment = try source.read(offset: commentStart, count: Int(commentLength))
 
         // 4. Parse the central directory (APPNOTE 4.3.12).
         //
@@ -164,34 +170,32 @@ public struct ZipReader {
         var offset = cdStart
         var count = 0
         let maxEntries = zip64 ? Int(cdEntriesTotal) : Int(cdEntriesTotal)
-        let dataLimit = data.count
+        let dataLimit = source.count
         while offset + 46 <= dataLimit {
-            let sig = try u32(data, offset)
+            let sig = try u32(source, offset)
             guard sig == 0x02014b50 else { break }
             guard count < maxEntries else { break }
 
-            let flags = try u16(data, offset + 8)
-            let method = try u16(data, offset + 10)
-            let dosTime = try u16(data, offset + 12)
-            let dosDate = try u16(data, offset + 14)
-            let crc32 = try u32(data, offset + 16)
-            var compressedSize = UInt64(try u32(data, offset + 20))
-            var uncompressedSize = UInt64(try u32(data, offset + 24))
-            let nameLength = Int(try u16(data, offset + 28))
-            let extraLength = Int(try u16(data, offset + 30))
-            let commentLen = Int(try u16(data, offset + 32))
-            let versionNeeded = try u16(data, offset + 6)
-            let externalAttributes = try u32(data, offset + 38)
-            var localOffset = UInt64(try u32(data, offset + 42))
+            let flags = try u16(source, offset + 8)
+            let method = try u16(source, offset + 10)
+            let dosTime = try u16(source, offset + 12)
+            let dosDate = try u16(source, offset + 14)
+            let crc32 = try u32(source, offset + 16)
+            var compressedSize = UInt64(try u32(source, offset + 20))
+            var uncompressedSize = UInt64(try u32(source, offset + 24))
+            let nameLength = Int(try u16(source, offset + 28))
+            let extraLength = Int(try u16(source, offset + 30))
+            let commentLen = Int(try u16(source, offset + 32))
+            let versionNeeded = try u16(source, offset + 6)
+            let externalAttributes = try u32(source, offset + 38)
+            var localOffset = UInt64(try u32(source, offset + 42))
 
             let nameStart = offset + 46
             guard nameStart + nameLength + extraLength + commentLen <= dataLimit else {
                 throw ZipError.truncated
             }
-            let nameData = Data(data[data.index(data.startIndex, offsetBy: nameStart)...]
-                .prefix(nameLength))
-            let extraData = Data(data[data.index(data.startIndex, offsetBy: nameStart + nameLength)...]
-                .prefix(extraLength))
+            let nameData = try source.read(offset: nameStart, count: nameLength)
+            let extraData = try source.read(offset: nameStart + nameLength, count: extraLength)
 
             // 5. The extra fields (APPNOTE 4.5): ZIP64 (0x0001), extended
             //    timestamp (0x5455), Info-ZIP Unix (0x7875), Unicode path
@@ -199,10 +203,11 @@ public struct ZipReader {
             var extraFields: [(id: UInt16, data: Data)] = []
             var unicodePath: String?
             var extendedTime: UInt32? // modification time, seconds since epoch
+            let extraSource = ZipDataSource(extraData)
             var extraOffset = 0
             while extraOffset + 4 <= extraData.count {
-                let id = try u16(extraData, extraOffset)
-                let size = Int(try u16(extraData, extraOffset + 2))
+                let id = try u16(extraSource, extraOffset)
+                let size = Int(try u16(extraSource, extraOffset + 2))
                 guard extraOffset + 4 + size <= extraData.count else {
                     throw ZipError.truncated
                 }
@@ -215,13 +220,13 @@ public struct ZipReader {
                     // each present only when the 32-bit value is maxed.
                     var p = 0
                     if uncompressedSize == UInt32.max && p + 8 <= payload.count {
-                        uncompressedSize = try u64(payload, p); p += 8
+                        uncompressedSize = try u64(ZipDataSource(payload), p); p += 8
                     }
                     if compressedSize == UInt32.max && p + 8 <= payload.count {
-                        compressedSize = try u64(payload, p); p += 8
+                        compressedSize = try u64(ZipDataSource(payload), p); p += 8
                     }
                     if localOffset == UInt32.max && p + 8 <= payload.count {
-                        localOffset = try u64(payload, p); p += 8
+                        localOffset = try u64(ZipDataSource(payload), p); p += 8
                     }
                 } else if id == 0x5455 && size >= 1 {
                     // Extended timestamp (Info-ZIP): a flags byte, then the
@@ -255,7 +260,7 @@ public struct ZipReader {
                     // Unicode path (Info-ZIP): version (2 bytes), CRC32 of
                     // the local header name, Unicode path UTF-8.
                     guard size >= 6 else { throw ZipError.truncated }
-                    let nameCRC = try u32(payload, 2)
+                    let nameCRC = try u32(ZipDataSource(payload), 2)
                     let pathStart = payload.index(payload.startIndex, offsetBy: 6)
                     let pathData = payload.subdata(in: pathStart..<payload.endIndex)
                     if let s = String(data: pathData, encoding: .utf8) {
@@ -324,15 +329,15 @@ public struct ZipReader {
     /// comment length exceeds the remaining bytes is a truncated comment,
     /// and the archive is rejected rather than the record skipped past
     /// (Go's issue 66869): a hidden earlier record must not win.
-    private static func findEOCD(_ data: Data) throws -> Int {
+    private static func findEOCD(_ source: ZipSource) throws -> Int {
         let minSize = 22
-        guard data.count >= minSize else { throw ZipError.truncated }
-        var offset = data.count - minSize
-        let limit = max(0, data.count - minSize - 65_535)
+        guard source.count >= minSize else { throw ZipError.truncated }
+        var offset = source.count - minSize
+        let limit = max(0, source.count - minSize - 65_535)
         while offset >= limit {
-            if try u32(data, offset) == 0x06054b50 {
-                let commentLength = try u16(data, offset + 20)
-                guard Int(commentLength) <= data.count - offset - 22 else {
+            if try u32(source, offset) == 0x06054b50 {
+                let commentLength = try u16(source, offset + 20)
+                guard Int(commentLength) <= source.count - offset - 22 else {
                     throw ZipError.noEOCD
                 }
                 return offset
@@ -344,28 +349,25 @@ public struct ZipReader {
 
     // MARK: - Little-endian reads
 
-    private static func u16(_ d: Data, _ offset: Int) throws -> UInt16 {
-        guard offset >= 0, offset + 2 <= d.count else { throw ZipError.truncated }
-        let start = d.index(d.startIndex, offsetBy: offset)
-        return UInt16(d[start]) | (UInt16(d[d.index(after: start)]) << 8)
+    private static func u16(_ source: ZipSource, _ offset: Int) throws -> UInt16 {
+        let d = try source.read(offset: offset, count: 2)
+        return UInt16(d[d.startIndex]) | (UInt16(d[d.index(after: d.startIndex)]) << 8)
     }
 
-    private static func u32(_ d: Data, _ offset: Int) throws -> UInt32 {
-        guard offset >= 0, offset + 4 <= d.count else { throw ZipError.truncated }
-        let start = d.index(d.startIndex, offsetBy: offset)
+    private static func u32(_ source: ZipSource, _ offset: Int) throws -> UInt32 {
+        let d = try source.read(offset: offset, count: 4)
         var value: UInt32 = 0
         for i in 0..<4 {
-            value |= UInt32(d[d.index(start, offsetBy: i)]) << (8 * UInt32(i))
+            value |= UInt32(d[d.index(d.startIndex, offsetBy: i)]) << (8 * UInt32(i))
         }
         return value
     }
 
-    private static func u64(_ d: Data, _ offset: Int) throws -> UInt64 {
-        guard offset >= 0, offset + 8 <= d.count else { throw ZipError.truncated }
-        let start = d.index(d.startIndex, offsetBy: offset)
+    private static func u64(_ source: ZipSource, _ offset: Int) throws -> UInt64 {
+        let d = try source.read(offset: offset, count: 8)
         var value: UInt64 = 0
         for i in 0..<8 {
-            value |= UInt64(d[d.index(start, offsetBy: i)]) << (8 * UInt64(i))
+            value |= UInt64(d[d.index(d.startIndex, offsetBy: i)]) << (8 * UInt64(i))
         }
         return value
     }
