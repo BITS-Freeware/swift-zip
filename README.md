@@ -2,7 +2,19 @@
 
 ZIP archives for Swift, the same on every platform: reading and writing stored and deflated entries, ZIP64, data descriptors, and the common extra fields exactly as PKWARE's APPNOTE defines them, with limits against zip bombs and unsafe paths. Built on swift-deflate, with no other dependencies. Works on macOS, iOS, and Linux.
 
-Status: early development. See `ROADMAP.md` and `STATUS.md`. License: MIT.
+Status: 0.2.1. See `ROADMAP.md` and `STATUS.md`. License: MIT.
+
+## Install
+
+Add the package to your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/BITS-Freeware/swift-zip.git", from: "0.2.1"),
+]
+```
+
+and add `"ZIP"` to your target's dependencies.
 
 ## Reading an archive
 

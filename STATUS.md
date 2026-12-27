@@ -2,7 +2,7 @@
 
 - **Current milestone:** M8 (Meet the M7 gates, 0.2.1), added after a review of 0.2.0. Read ROADMAP M8 first.
 - **Last done:** M8 complete — no external paths; the 5 GiB gate as a release-mode tool on CI with no skip (peak 16 MiB, 64 MiB over baseline); field-by-field cross-checks with a negative test; expected-failures.txt empty; CHANGELOG 0.2.1; v0.2.1 tagged on a green commit (2026-12-27).
-- **Next step:** none; M8 and the roadmap are complete.
+- **Next step:** none. The library is released as `v0.2.1` and lives at BITS-Freeware/swift-zip.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -12,7 +12,7 @@
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (after M8 and `v0.2.1`).
+- Nothing.
 
 ## Log
 
@@ -33,3 +33,4 @@
 - 2026-12-27: M5 benchmark — ZIPBench writes/reads 1 GiB of 10,000 mixed entries (write 448.8, read 565.1 MiB/s); Python zipfile compared; quick-mode benchmark test; docs/PERF.md; 32 tests; CI green.
 - 2026-12-27: M5 complete — scaling check (read ratio 1.87 <= 2.2) recorded in PERF.md; M5 done.
 - 2026-12-27: M6 complete — README API guide with verified examples, CHANGELOG.md, v0.1.0 tag on CI-green commit dab8804; 37 tests; all milestones done.
+- 2026-12-27: moved to BITS-Freeware/swift-zip.
