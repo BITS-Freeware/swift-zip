@@ -44,7 +44,7 @@ struct ZIPBench {
         for i in 0..<entryCount {
             let method: UInt16 = (i % 2 == 0) ? 0 : 8
             let name = "entry-\(i).bin"
-            try try writer.startEntry(ZipWriteEntry(name: name, method: method))
+            try writer.startEntry(ZipWriteEntry(name: name, method: method))
             // Write the entry's data in chunks so the whole archive is never
             // held in memory.
             var written = 0
@@ -121,7 +121,7 @@ struct ZIPBench {
             let chunk = Data(repeating: 0x61, count: 1024)
             for i in 0..<entryCount {
                 let method: UInt16 = (i % 2 == 0) ? 0 : 8
-                try try writer.startEntry(ZipWriteEntry(name: "entry-\(i).bin", method: method))
+                try writer.startEntry(ZipWriteEntry(name: "entry-\(i).bin", method: method))
                 var written = 0
                 while written < perEntry {
                     let n = min(chunk.count, perEntry - written)

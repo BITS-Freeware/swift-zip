@@ -29,4 +29,19 @@ enum CRC32 {
         }
         return crc ^ 0xFFFFFFFF
     }
+
+    /// The initial CRC state (all ones), for streaming.
+    static func initial() -> UInt32 { 0xFFFFFFFF }
+
+    /// Update a running CRC state with more bytes.
+    static func update(_ state: UInt32, _ data: [UInt8]) -> UInt32 {
+        var crc = state
+        for byte in data {
+            crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8)
+        }
+        return crc
+    }
+
+    /// Finalize a running CRC state.
+    static func finalize(_ state: UInt32) -> UInt32 { state ^ 0xFFFFFFFF }
 }
