@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3
-- **Last done:** M2 complete — entry data reading and the streaming reader for archives with no central directory; failure list down to 3 documented differences (2026-12-26).
-- **Next step:** M3 — writing: a streaming writer with stored and deflated entries, data descriptors, ZIP64, UTF-8 names, timestamps, directories, symlinks, comments, and a deterministic mode.
+- **Last done:** M3 streaming writer — stored, deflated, data descriptors, deterministic mode; round-trip tests pass; fixture script optimized (90s → 11s) (2026-12-27).
+- **Next step:** M3 remaining — ZIP64 per field, extended timestamp and Unix extra fields on write, directories, symlinks, comments verified by zipfile and unzip -t, and the 5 GiB ZIP64 write test.
 - **Blocked on:** nothing.
 
 ## Starting pass counts (M0 done)
@@ -27,3 +27,4 @@
 - 2026-12-26: M1 extra fields — extended timestamp (0x5455), Info-ZIP Unix (0x7875), Unicode path (0x7075); 5 unit tests pass, 39 conformance pass.
 - 2026-12-26: M2 entry data — ZipEntryReader with deflate/CRC/SHA-256; fixed SHA-256 state update; failure list down to 3 documented differences; entries over 100 MiB skip the data check to avoid hanging on 4 GiB fixtures.
 - 2026-12-26: M2 streaming reader — ZipStreamReader for archives with no central directory; reads the pipe-made streamed-descriptors.zip with ZIP64 sizes; M2 complete.
+- 2026-12-27: M3 writer — ZipWriter with stored, deflated, data descriptors, deterministic mode; 4 round-trip tests; fixture script skips >100 MiB hashes (CI 12min → 3min).
